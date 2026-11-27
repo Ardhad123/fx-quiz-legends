@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+
+import 'package:fx_quiz_legends/core/game/game_config.dart';
+import 'package:fx_quiz_legends/core/models/profile.dart';
+import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/widgets/common.dart';
+import 'package:fx_quiz_legends/features/play/game_screen.dart';
+
+class GameResult {
+  const GameResult({
+    required this.mode,
+    required this.category,
+    required this.score,
+    required this.correct,
+    required this.total,
+    required this.bestStreak,
+    required this.xpEarned,
+    required this.coinsEarned,
+    required this.won,
+    required this.perfect,
+    required this.ratingDelta,
+    this.opponentName,
+    this.opponentScore,
+    this.teamScore,
+    this.oppTeamScore,
+    this.dailyReward = false,
+    this.newlyUnlocked = const [],
+    this.tournamentOutcome,
+    required this.log,
+  });
+
+  final GameMode mode;
+  final String category;
+  final int score;
+  final int correct;
+  final int total;
+  final int bestStreak;
+  final int xpEarned;
+  final int coinsEarned;
+  final bool won;
+  final bool perfect;
+  final int ratingDelta;
+  final String? opponentName;
+  final int? opponentScore;
+  final int? teamScore;
+  final int? oppTeamScore;
+  final bool dailyReward;
+  final List<String> newlyUnlocked;
+  final String? tournamentOutcome;
+  final List<AnswerLog> log;
+
+  double get accuracy => total == 0 ? 0 : correct / total;
+}
+
+class ResultsScreen extends ConsumerWidget {
+  const ResultsScreen({super.key, required this.result});
+  final GameResult result;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(appStateProvider);
+    final accuracyPct = (result.accuracy * 100).round();
+    return FxScaffold(
+      title: 'Results',
+      showBack: false,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      result.won ? 'You won!' : 'Match over',
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.bold),
+                    ),
+                    if (result.perfect)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: Text('Perfect score — every answer correct!',
+                            style: TextStyle(color: Colors.amber)),
+                      ),
+                    const SizedBox(height: 12),
+                    Text('${result.score}',
+                        style: const TextStyle(
+                            fontSize: 44, fontWeight: FontWeight.bold)),
+                    Text('${result.mode.label} · ${result.category}'),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        StatChip(
+                            label: 'Correct',
+                            value: '${result.correct}/${result.total}'),
+                        StatChip(label: 'Accuracy', value: '$accuracyPct%'),
+                        StatChip(
+                            label: 'Best streak',
+                            value: '${result.bestStreak}'),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        StatChip(
+                            label: 'XP earned', value: '+${result.xpEarned}'),
+                        StatChip(
+                            label: 'Coins earned',
+                            value: '+${result.coinsEarned}'),
+                        StatChip(label: 'Level', value: '${state.level}'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (result.opponentName != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.smart_toy),
+                  title: Text('Opponent: ${result.opponentName} (local bot)'),
+                  subtitle: Text(
+                      'Your score ${result.score} vs bot ${result.opponentScore ?? 0}'),
+                ),
+              ),
+            ],
+            if (result.teamScore != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.groups),
+                  title: const Text('Team Battle 5v5 (local simulation)'),
+                  subtitle: Text(
+                      'Your team ${result.teamScore} vs opponents ${result.oppTeamScore ?? 0}'),
+                ),
+              ),
+            ],
+            if (result.ratingDelta != 0) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.emoji_events),
+                  title: Text(
+                      'Rating ${result.ratingDelta > 0 ? '+' : ''}${result.ratingDelta}'),
+                  subtitle: Text(
+                      'New rating ${state.profile.rating} · Rank: ${state.rankName}'),
+                ),
+              ),
+            ],
+            if (result.dailyReward) ...[
+              const SizedBox(height: 12),
+              const Card(
+                child: ListTile(
+                  leading: Icon(Icons.calendar_month),
+                  title: Text('Daily Challenge bonus claimed'),
+                  subtitle: Text('+50 XP and +50 coins, once per day.'),
+                ),
+              ),
+            ],
+            if (result.tournamentOutcome != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.emoji_events),
+                  title: Text(result.tournamentOutcome!),
+                ),
+              ),
+            ],
+            if (result.newlyUnlocked.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Achievements unlocked',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      for (final id in result.newlyUnlocked)
+                        Text(
+                            '• ${kAchievements.firstWhere((a) => a.id == id).name}'),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SectionHeader(title: 'Answers & explanations'),
+            for (final entry in result.log)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            entry.correct ? Icons.check_circle : Icons.cancel,
+                            color: entry.correct ? Colors.green : Colors.red,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(entry.question.question,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold)),
+                          ),
+                          Text('+${entry.points}'),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        entry.selectedIndex == -1
+                            ? 'No answer given. Correct: ${entry.question.correctAnswer}'
+                            : 'Your answer: ${entry.question.options[entry.selectedIndex]} · Correct: ${entry.question.correctAnswer}',
+                      ),
+                      const SizedBox(height: 6),
+                      Text(entry.question.explanation,
+                          style: const TextStyle(color: Colors.grey)),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            await ref
+                                .read(appStateProvider)
+                                .toggleBookmark(entry.question.id);
+                          },
+                          icon: Icon(
+                            state.isBookmarked(entry.question.id)
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                          ),
+                          label: Text(state.isBookmarked(entry.question.id)
+                              ? 'Bookmarked'
+                              : 'Bookmark'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      final text =
+                          'I scored ${result.score} in ${result.mode.label} on FX Quiz - Legends! '
+                          '${result.correct}/${result.total} correct. My FX UID: ${state.profile.fxUid}';
+                      Share.share(text);
+                    },
+                    icon: const Icon(Icons.share),
+                    label: const Text('Share result'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => context.go('/play'),
+                    child: const Text('Play again'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => context.go('/'),
+              child: const Text('Back to Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

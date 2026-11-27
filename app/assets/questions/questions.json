@@ -1,0 +1,4202 @@
+[
+  {
+    "id": "Q001",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "What is the chemical formula for water?",
+    "options": [
+      "O2",
+      "CO2",
+      "NaCl",
+      "H2O"
+    ],
+    "correctIndex": 3,
+    "explanation": "Water is made of two hydrogen atoms and one oxygen atom, written as H2O."
+  },
+  {
+    "id": "Q002",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "Which planet is known as the Red Planet?",
+    "options": [
+      "Saturn",
+      "Jupiter",
+      "Venus",
+      "Mars"
+    ],
+    "correctIndex": 3,
+    "explanation": "Mars looks red because of iron oxide, or rust, on its surface."
+  },
+  {
+    "id": "Q003",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "What force pulls objects toward the Earth?",
+    "options": [
+      "Friction",
+      "Inertia",
+      "Gravity",
+      "Magnetism"
+    ],
+    "correctIndex": 2,
+    "explanation": "Gravity is the force that attracts objects with mass toward each other, pulling things toward Earth."
+  },
+  {
+    "id": "Q004",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "At what temperature does water boil at sea level?",
+    "options": [
+      "100 degrees Celsius",
+      "80 degrees Celsius",
+      "90 degrees Celsius",
+      "120 degrees Celsius"
+    ],
+    "correctIndex": 0,
+    "explanation": "At standard sea-level pressure, water boils at 100 degrees Celsius."
+  },
+  {
+    "id": "Q005",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "Which gas do plants absorb from the air for photosynthesis?",
+    "options": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen",
+      "Oxygen"
+    ],
+    "correctIndex": 1,
+    "explanation": "Plants take in carbon dioxide and use sunlight to turn it into sugars and oxygen."
+  },
+  {
+    "id": "Q006",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "What is the powerhouse of the cell?",
+    "options": [
+      "Ribosome",
+      "Golgi body",
+      "Mitochondrion",
+      "Nucleus"
+    ],
+    "correctIndex": 2,
+    "explanation": "Mitochondria produce most of the cell's energy in the form of ATP."
+  },
+  {
+    "id": "Q007",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "How many legs does a spider have?",
+    "options": [
+      "10",
+      "8",
+      "6",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Spiders are arachnids and have eight legs."
+  },
+  {
+    "id": "Q008",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "What is the main source of energy for the Earth?",
+    "options": [
+      "The Sun",
+      "Volcanoes",
+      "The Moon",
+      "The oceans"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Sun provides almost all energy for Earth's weather, climate, and life."
+  },
+  {
+    "id": "Q009",
+    "category": "Science",
+    "difficulty": "Easy",
+    "question": "Which organ pumps blood around the human body?",
+    "options": [
+      "Liver",
+      "Brain",
+      "Lung",
+      "Heart"
+    ],
+    "correctIndex": 3,
+    "explanation": "The heart pumps blood through the circulatory system."
+  },
+  {
+    "id": "Q010",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "What is the chemical symbol for gold?",
+    "options": [
+      "Au",
+      "Ag",
+      "Gd",
+      "Go"
+    ],
+    "correctIndex": 0,
+    "explanation": "Gold's symbol Au comes from its Latin name aurum. Ag is silver."
+  },
+  {
+    "id": "Q011",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "Which blood cells carry oxygen around the body?",
+    "options": [
+      "Red blood cells",
+      "Platelets",
+      "Plasma cells",
+      "White blood cells"
+    ],
+    "correctIndex": 0,
+    "explanation": "Red blood cells contain haemoglobin, which binds and carries oxygen."
+  },
+  {
+    "id": "Q012",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "What is the speed of light in a vacuum, approximately?",
+    "options": [
+      "3,000,000 km per second",
+      "30,000 km per second",
+      "300,000 km per second",
+      "150,000 km per second"
+    ],
+    "correctIndex": 2,
+    "explanation": "Light travels at about 299,792 kilometres per second in a vacuum."
+  },
+  {
+    "id": "Q013",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "Which planet has the most moons confirmed as of recent counts?",
+    "options": [
+      "Neptune",
+      "Saturn",
+      "Jupiter",
+      "Uranus"
+    ],
+    "correctIndex": 1,
+    "explanation": "Saturn has the most confirmed moons, over 140, ahead of Jupiter."
+  },
+  {
+    "id": "Q014",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "What part of the atom has a negative charge?",
+    "options": [
+      "Electron",
+      "Nucleus",
+      "Neutron",
+      "Proton"
+    ],
+    "correctIndex": 0,
+    "explanation": "Electrons carry a negative charge, protons are positive, and neutrons are neutral."
+  },
+  {
+    "id": "Q015",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "Which vitamin does sunlight help the body produce?",
+    "options": [
+      "Vitamin A",
+      "Vitamin B12",
+      "Vitamin D",
+      "Vitamin C"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sunlight on skin triggers production of vitamin D."
+  },
+  {
+    "id": "Q016",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "What is the hardest naturally occurring substance on Earth?",
+    "options": [
+      "Granite",
+      "Quartz",
+      "Titanium",
+      "Diamond"
+    ],
+    "correctIndex": 3,
+    "explanation": "Diamond is the hardest natural material, scoring 10 on the Mohs scale."
+  },
+  {
+    "id": "Q017",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "Which gas makes up most of Earth's atmosphere?",
+    "options": [
+      "Carbon dioxide",
+      "Nitrogen",
+      "Argon",
+      "Oxygen"
+    ],
+    "correctIndex": 1,
+    "explanation": "Nitrogen makes up about 78 percent of Earth's atmosphere, oxygen about 21 percent."
+  },
+  {
+    "id": "Q018",
+    "category": "Science",
+    "difficulty": "Medium",
+    "question": "What do bees produce from flower nectar?",
+    "options": [
+      "Honey",
+      "Silk",
+      "Milk",
+      "Wax only"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bees collect nectar, break down its sugars, and store it as honey."
+  },
+  {
+    "id": "Q019",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "What is the powerhouse organelle's process of making energy called?",
+    "options": [
+      "Mitosis",
+      "Fermentation only",
+      "Cellular respiration",
+      "Photosynthesis"
+    ],
+    "correctIndex": 2,
+    "explanation": "Cellular respiration in mitochondria converts glucose and oxygen into ATP energy."
+  },
+  {
+    "id": "Q020",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "Which element has the atomic number 1?",
+    "options": [
+      "Helium",
+      "Oxygen",
+      "Hydrogen",
+      "Carbon"
+    ],
+    "correctIndex": 2,
+    "explanation": "Hydrogen has one proton, giving it atomic number 1."
+  },
+  {
+    "id": "Q021",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "What is the SI unit of electrical resistance?",
+    "options": [
+      "Volt",
+      "Watt",
+      "Ohm",
+      "Ampere"
+    ],
+    "correctIndex": 2,
+    "explanation": "Resistance is measured in ohms, named after Georg Ohm."
+  },
+  {
+    "id": "Q022",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "Which organ in the human body produces insulin?",
+    "options": [
+      "Liver",
+      "Spleen",
+      "Kidney",
+      "Pancreas"
+    ],
+    "correctIndex": 3,
+    "explanation": "The pancreas produces insulin, which controls blood sugar levels."
+  },
+  {
+    "id": "Q023",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "What is the name of the galaxy that contains our solar system?",
+    "options": [
+      "Triangulum",
+      "Whirlpool",
+      "Milky Way",
+      "Andromeda"
+    ],
+    "correctIndex": 2,
+    "explanation": "Our solar system is in the Milky Way galaxy."
+  },
+  {
+    "id": "Q024",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "Which law states that for every action there is an equal and opposite reaction?",
+    "options": [
+      "Newton's Third Law",
+      "Law of Gravitation",
+      "Newton's First Law",
+      "Newton's Second Law"
+    ],
+    "correctIndex": 0,
+    "explanation": "Newton's Third Law describes equal and opposite reactions to every action."
+  },
+  {
+    "id": "Q025",
+    "category": "Science",
+    "difficulty": "Hard",
+    "question": "What is the pH of a neutral solution at 25 degrees Celsius?",
+    "options": [
+      "14",
+      "0",
+      "7",
+      "3"
+    ],
+    "correctIndex": 2,
+    "explanation": "A pH of 7 is neutral; below 7 is acidic and above 7 is alkaline."
+  },
+  {
+    "id": "Q026",
+    "category": "Science",
+    "difficulty": "Expert",
+    "question": "Which subatomic particle is responsible for the strong nuclear force carrier known as the gluon?",
+    "options": [
+      "Gluon is the carrier itself",
+      "Neutrino",
+      "Quark",
+      "Photon"
+    ],
+    "correctIndex": 0,
+    "explanation": "Gluons are the force carriers of the strong interaction that holds quarks together."
+  },
+  {
+    "id": "Q027",
+    "category": "Science",
+    "difficulty": "Expert",
+    "question": "What is the name of the process by which a liquid changes to gas below its boiling point?",
+    "options": [
+      "Freezing",
+      "Evaporation",
+      "Sublimation",
+      "Condensation"
+    ],
+    "correctIndex": 1,
+    "explanation": "Evaporation is surface-level change from liquid to gas at any temperature below boiling."
+  },
+  {
+    "id": "Q028",
+    "category": "Science",
+    "difficulty": "Expert",
+    "question": "Which scientist proposed the theory of general relativity?",
+    "options": [
+      "Niels Bohr",
+      "Max Planck",
+      "Isaac Newton",
+      "Albert Einstein"
+    ],
+    "correctIndex": 3,
+    "explanation": "Albert Einstein published general relativity in 1915, describing gravity as curved spacetime."
+  },
+  {
+    "id": "Q029",
+    "category": "Science",
+    "difficulty": "Expert",
+    "question": "What is the chemical name for table salt?",
+    "options": [
+      "Sodium bicarbonate",
+      "Sodium chloride",
+      "Potassium chloride",
+      "Calcium carbonate"
+    ],
+    "correctIndex": 1,
+    "explanation": "Table salt is sodium chloride, NaCl."
+  },
+  {
+    "id": "Q030",
+    "category": "Science",
+    "difficulty": "Expert",
+    "question": "Which part of the human brain controls balance and coordination?",
+    "options": [
+      "Cerebrum",
+      "Cerebellum",
+      "Medulla",
+      "Hypothalamus"
+    ],
+    "correctIndex": 1,
+    "explanation": "The cerebellum coordinates movement, balance, and posture."
+  },
+  {
+    "id": "Q031",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "In football (soccer), how many players does each team have on the field?",
+    "options": [
+      "11",
+      "9",
+      "12",
+      "10"
+    ],
+    "correctIndex": 0,
+    "explanation": "Each soccer team fields 11 players, including the goalkeeper."
+  },
+  {
+    "id": "Q032",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "How often are the Summer Olympic Games held?",
+    "options": [
+      "Every 2 years",
+      "Every 5 years",
+      "Every 4 years",
+      "Every 3 years"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Summer Olympics are held every four years."
+  },
+  {
+    "id": "Q033",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "In tennis, what is a score of zero called?",
+    "options": [
+      "Nil",
+      "Love",
+      "Duck",
+      "Blank"
+    ],
+    "correctIndex": 1,
+    "explanation": "In tennis, zero points is called love."
+  },
+  {
+    "id": "Q034",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "How many rings are on the Olympic flag?",
+    "options": [
+      "5",
+      "7",
+      "4",
+      "6"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Olympic flag has five interlocking rings."
+  },
+  {
+    "id": "Q035",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "In cricket, how many runs is a boundary hit without bouncing worth?",
+    "options": [
+      "6",
+      "2",
+      "4",
+      "1"
+    ],
+    "correctIndex": 0,
+    "explanation": "A ball hit over the boundary without bouncing scores six runs."
+  },
+  {
+    "id": "Q036",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "Which sport uses a shuttlecock?",
+    "options": [
+      "Badminton",
+      "Table tennis",
+      "Volleyball",
+      "Squash"
+    ],
+    "correctIndex": 0,
+    "explanation": "Badminton is played with a shuttlecock, also called a shuttle."
+  },
+  {
+    "id": "Q037",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "In basketball, how many points is a free throw worth?",
+    "options": [
+      "2",
+      "1",
+      "3",
+      "4"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each successful free throw scores one point."
+  },
+  {
+    "id": "Q038",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "What is the standard length of a marathon?",
+    "options": [
+      "26.2 miles",
+      "30 miles",
+      "20 miles",
+      "10 miles"
+    ],
+    "correctIndex": 0,
+    "explanation": "A marathon is 42.195 kilometres, about 26.2 miles."
+  },
+  {
+    "id": "Q039",
+    "category": "Sports",
+    "difficulty": "Easy",
+    "question": "In which sport would you perform a slam dunk?",
+    "options": [
+      "Basketball",
+      "Volleyball",
+      "Netball",
+      "Handball"
+    ],
+    "correctIndex": 0,
+    "explanation": "A slam dunk is a basketball shot where the player jumps and puts the ball directly through the hoop."
+  },
+  {
+    "id": "Q040",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "Which country invented the modern game of football (soccer) rules?",
+    "options": [
+      "Italy",
+      "England",
+      "Germany",
+      "Brazil"
+    ],
+    "correctIndex": 1,
+    "explanation": "Modern soccer rules were codified in England in 1863 by the Football Association."
+  },
+  {
+    "id": "Q041",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "In golf, what is one stroke under par on a hole called?",
+    "options": [
+      "Albatross",
+      "Birdie",
+      "Eagle",
+      "Bogey"
+    ],
+    "correctIndex": 1,
+    "explanation": "One under par is a birdie; two under is an eagle."
+  },
+  {
+    "id": "Q042",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "How many minutes is a standard rugby union match, excluding extra time?",
+    "options": [
+      "80",
+      "70",
+      "60",
+      "90"
+    ],
+    "correctIndex": 0,
+    "explanation": "A rugby union match lasts 80 minutes, in two 40-minute halves."
+  },
+  {
+    "id": "Q043",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "Which boxer was known as 'The Greatest'?",
+    "options": [
+      "George Foreman",
+      "Muhammad Ali",
+      "Joe Frazier",
+      "Mike Tyson"
+    ],
+    "correctIndex": 1,
+    "explanation": "Muhammad Ali was widely known as The Greatest."
+  },
+  {
+    "id": "Q044",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "In ice hockey, how many players per team are on the ice at once, including the goalie?",
+    "options": [
+      "11",
+      "5",
+      "7",
+      "6"
+    ],
+    "correctIndex": 3,
+    "explanation": "Ice hockey teams have six players on the ice, including the goaltender."
+  },
+  {
+    "id": "Q045",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "Which Grand Slam tennis tournament is played on clay?",
+    "options": [
+      "US Open",
+      "Wimbledon",
+      "French Open",
+      "Australian Open"
+    ],
+    "correctIndex": 2,
+    "explanation": "The French Open at Roland Garros is played on clay courts."
+  },
+  {
+    "id": "Q046",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "In cricket, what does LBW stand for?",
+    "options": [
+      "Long Boundary Wide",
+      "Leg Before Wicket",
+      "Leg Byes Won",
+      "Last Ball Win"
+    ],
+    "correctIndex": 1,
+    "explanation": "LBW means leg before wicket, when the ball would have hit the stumps but hits the batter's leg first."
+  },
+  {
+    "id": "Q047",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "Which sport is known as the 'king of sports' in many countries for its global popularity?",
+    "options": [
+      "Baseball",
+      "Football (soccer)",
+      "Basketball",
+      "Cricket"
+    ],
+    "correctIndex": 1,
+    "explanation": "Football is the world's most popular sport by players and fans."
+  },
+  {
+    "id": "Q048",
+    "category": "Sports",
+    "difficulty": "Medium",
+    "question": "How many players are on a volleyball team on court?",
+    "options": [
+      "6",
+      "7",
+      "5",
+      "8"
+    ],
+    "correctIndex": 0,
+    "explanation": "Volleyball teams have six players on court at a time."
+  },
+  {
+    "id": "Q049",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "Which country has won the most FIFA World Cups?",
+    "options": [
+      "Italy",
+      "Germany",
+      "Argentina",
+      "Brazil"
+    ],
+    "correctIndex": 3,
+    "explanation": "Brazil has won five World Cups, more than any other nation."
+  },
+  {
+    "id": "Q050",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "In which year was the first modern Olympic Games held?",
+    "options": [
+      "1896",
+      "1900",
+      "1924",
+      "1886"
+    ],
+    "correctIndex": 0,
+    "explanation": "The first modern Olympics were held in Athens in 1896."
+  },
+  {
+    "id": "Q051",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "What is the maximum break possible in snooker with one visit to the table?",
+    "options": [
+      "100",
+      "155",
+      "120",
+      "147"
+    ],
+    "correctIndex": 3,
+    "explanation": "A maximum break of 147 is made by potting 15 reds with 15 blacks, then all colours."
+  },
+  {
+    "id": "Q052",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "Which athlete has won the most Olympic gold medals?",
+    "options": [
+      "Michael Phelps",
+      "Larisa Latynina",
+      "Carl Lewis",
+      "Usain Bolt"
+    ],
+    "correctIndex": 0,
+    "explanation": "Michael Phelps won 23 Olympic gold medals in swimming."
+  },
+  {
+    "id": "Q053",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "In Formula 1, what does DRS stand for?",
+    "options": [
+      "Drag Reduction System",
+      "Direct Race Signal",
+      "Downforce Regulation System",
+      "Driver Racing Speed"
+    ],
+    "correctIndex": 0,
+    "explanation": "DRS is the Drag Reduction System, which opens a rear wing flap to aid overtaking."
+  },
+  {
+    "id": "Q054",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "How long is each half in a standard football (soccer) match?",
+    "options": [
+      "40 minutes",
+      "30 minutes",
+      "60 minutes",
+      "45 minutes"
+    ],
+    "correctIndex": 3,
+    "explanation": "A soccer match has two 45-minute halves."
+  },
+  {
+    "id": "Q055",
+    "category": "Sports",
+    "difficulty": "Hard",
+    "question": "Which chess piece can move in an L-shape?",
+    "options": [
+      "Rook",
+      "Bishop",
+      "Knight",
+      "Queen"
+    ],
+    "correctIndex": 2,
+    "explanation": "The knight moves two squares in one direction and one square sideways, forming an L."
+  },
+  {
+    "id": "Q056",
+    "category": "Sports",
+    "difficulty": "Expert",
+    "question": "In which sport is the term 'deuce' used?",
+    "options": [
+      "Badminton",
+      "Table tennis",
+      "Tennis",
+      "Squash"
+    ],
+    "correctIndex": 2,
+    "explanation": "In tennis, deuce is a tied score of 40-40."
+  },
+  {
+    "id": "Q057",
+    "category": "Sports",
+    "difficulty": "Expert",
+    "question": "Which country hosted the first FIFA World Cup in 1930?",
+    "options": [
+      "Brazil",
+      "Italy",
+      "Uruguay",
+      "France"
+    ],
+    "correctIndex": 2,
+    "explanation": "Uruguay hosted and won the first World Cup in 1930."
+  },
+  {
+    "id": "Q058",
+    "category": "Sports",
+    "difficulty": "Expert",
+    "question": "In baseball, how many strikes make an out for a batter?",
+    "options": [
+      "3",
+      "4",
+      "1",
+      "2"
+    ],
+    "correctIndex": 0,
+    "explanation": "Three strikes result in a strikeout."
+  },
+  {
+    "id": "Q059",
+    "category": "Sports",
+    "difficulty": "Expert",
+    "question": "What is the diameter of a basketball hoop in inches?",
+    "options": [
+      "20 inches",
+      "15 inches",
+      "18 inches",
+      "16 inches"
+    ],
+    "correctIndex": 2,
+    "explanation": "A standard basketball rim is 18 inches in diameter."
+  },
+  {
+    "id": "Q060",
+    "category": "Sports",
+    "difficulty": "Expert",
+    "question": "Which sport awards the Stanley Cup?",
+    "options": [
+      "Basketball",
+      "American football",
+      "Baseball",
+      "Ice hockey"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Stanley Cup is awarded to the NHL playoff champion in ice hockey."
+  },
+  {
+    "id": "Q061",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Which ancient civilisation built the pyramids of Giza?",
+    "options": [
+      "Greeks",
+      "Egyptians",
+      "Aztecs",
+      "Romans"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Egyptians built the pyramids of Giza as tombs for pharaohs."
+  },
+  {
+    "id": "Q062",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "In which year did humans first land on the Moon?",
+    "options": [
+      "1989",
+      "1979",
+      "1959",
+      "1969"
+    ],
+    "correctIndex": 3,
+    "explanation": "Apollo 11 landed on the Moon on 20 July 1969."
+  },
+  {
+    "id": "Q063",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Who painted the Mona Lisa?",
+    "options": [
+      "Leonardo da Vinci",
+      "Rembrandt",
+      "Michelangelo",
+      "Raphael"
+    ],
+    "correctIndex": 0,
+    "explanation": "Leonardo da Vinci painted the Mona Lisa in the early 1500s."
+  },
+  {
+    "id": "Q064",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Which wall fell in 1989, symbolising the end of the Cold War in Europe?",
+    "options": [
+      "Great Wall of China",
+      "Berlin Wall",
+      "Western Wall",
+      "Hadrian's Wall"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Berlin Wall fell on 9 November 1989."
+  },
+  {
+    "id": "Q065",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Which ship famously sank on its maiden voyage in 1912?",
+    "options": [
+      "Bismarck",
+      "Queen Mary",
+      "Titanic",
+      "Lusitania"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Titanic struck an iceberg and sank in April 1912."
+  },
+  {
+    "id": "Q066",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Who was the first President of the United States?",
+    "options": [
+      "George Washington",
+      "Thomas Jefferson",
+      "Abraham Lincoln",
+      "John Adams"
+    ],
+    "correctIndex": 0,
+    "explanation": "George Washington served as the first US president from 1789 to 1797."
+  },
+  {
+    "id": "Q067",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "The Great Fire of London happened in which century?",
+    "options": [
+      "16th century",
+      "17th century",
+      "15th century",
+      "18th century"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Great Fire of London burned in September 1666."
+  },
+  {
+    "id": "Q068",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Which ancient Romans built a huge amphitheatre called the Colosseum?",
+    "options": [
+      "Egyptians",
+      "Romans",
+      "Persians",
+      "Greeks"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Colosseum in Rome was built by the Romans and completed around AD 80."
+  },
+  {
+    "id": "Q069",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "World War II ended in which year?",
+    "options": [
+      "1943",
+      "1946",
+      "1944",
+      "1945"
+    ],
+    "correctIndex": 3,
+    "explanation": "World War II ended in 1945 with the surrender of Germany in May and Japan in September."
+  },
+  {
+    "id": "Q070",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which empire was ruled by Genghis Khan?",
+    "options": [
+      "Ottoman Empire",
+      "Roman Empire",
+      "Mongol Empire",
+      "Persian Empire"
+    ],
+    "correctIndex": 2,
+    "explanation": "Genghis Khan founded the Mongol Empire in the early 13th century."
+  },
+  {
+    "id": "Q071",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "In which year did the French Revolution begin?",
+    "options": [
+      "1804",
+      "1789",
+      "1815",
+      "1776"
+    ],
+    "correctIndex": 1,
+    "explanation": "The French Revolution began in 1789 with the storming of the Bastille."
+  },
+  {
+    "id": "Q072",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Who wrote the play Romeo and Juliet?",
+    "options": [
+      "William Shakespeare",
+      "Mark Twain",
+      "Charles Dickens",
+      "Jane Austen"
+    ],
+    "correctIndex": 0,
+    "explanation": "William Shakespeare wrote Romeo and Juliet in the 1590s."
+  },
+  {
+    "id": "Q073",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which country was the first to grant women the right to vote?",
+    "options": [
+      "New Zealand",
+      "France",
+      "United States",
+      "United Kingdom"
+    ],
+    "correctIndex": 0,
+    "explanation": "New Zealand granted women the vote in 1893, the first country to do so."
+  },
+  {
+    "id": "Q074",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "The printing press with movable type in Europe is credited to whom?",
+    "options": [
+      "Galileo Galilei",
+      "Isaac Newton",
+      "Leonardo da Vinci",
+      "Johannes Gutenberg"
+    ],
+    "correctIndex": 3,
+    "explanation": "Johannes Gutenberg developed movable-type printing in Europe around 1440."
+  },
+  {
+    "id": "Q075",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which ancient Greek city-state was known for its warriors and military discipline?",
+    "options": [
+      "Thebes",
+      "Athens",
+      "Corinth",
+      "Sparta"
+    ],
+    "correctIndex": 3,
+    "explanation": "Sparta was famous for its strict military training and warrior culture."
+  },
+  {
+    "id": "Q076",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "What was the name of the first successful powered aeroplane, flown in 1903?",
+    "options": [
+      "Concorde",
+      "Spitfire",
+      "Wright Flyer",
+      "Spirit of St Louis"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Wright brothers flew the Wright Flyer at Kitty Hawk in December 1903."
+  },
+  {
+    "id": "Q077",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which dynasty built the Great Wall of China in its most famous form?",
+    "options": [
+      "Tang dynasty",
+      "Qing dynasty",
+      "Ming dynasty",
+      "Han dynasty"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Ming dynasty rebuilt and extended the Great Wall in stone and brick."
+  },
+  {
+    "id": "Q078",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Who was the British prime minister for most of World War II?",
+    "options": [
+      "Winston Churchill",
+      "Clement Attlee",
+      "Anthony Eden",
+      "Neville Chamberlain"
+    ],
+    "correctIndex": 0,
+    "explanation": "Winston Churchill led Britain from 1940 to 1945 during the war."
+  },
+  {
+    "id": "Q079",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "In which year did the Roman Empire fall in the West?",
+    "options": [
+      "376 AD",
+      "576 AD",
+      "476 AD",
+      "676 AD"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Western Roman Empire is conventionally dated as falling in AD 476."
+  },
+  {
+    "id": "Q080",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Which treaty ended World War I?",
+    "options": [
+      "Treaty of Vienna",
+      "Treaty of Paris",
+      "Treaty of Trianon",
+      "Treaty of Versailles"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Treaty of Versailles was signed in 1919 and formally ended the war with Germany."
+  },
+  {
+    "id": "Q081",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Who was the leader of the Soviet Union during most of World War II?",
+    "options": [
+      "Joseph Stalin",
+      "Vladimir Lenin",
+      "Leon Trotsky",
+      "Nikita Khrushchev"
+    ],
+    "correctIndex": 0,
+    "explanation": "Joseph Stalin led the Soviet Union from the 1920s until his death in 1953."
+  },
+  {
+    "id": "Q082",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Which civilisation developed the first known writing system, cuneiform?",
+    "options": [
+      "Egyptians",
+      "Greeks",
+      "Sumerians",
+      "Chinese"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Sumerians of Mesopotamia developed cuneiform writing around 3400 BC."
+  },
+  {
+    "id": "Q083",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "The Battle of Hastings took place in which year?",
+    "options": [
+      "1066",
+      "1415",
+      "1166",
+      "1215"
+    ],
+    "correctIndex": 0,
+    "explanation": "William the Conqueror won the Battle of Hastings in 1066."
+  },
+  {
+    "id": "Q084",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Who was the first woman to win a Nobel Prize?",
+    "options": [
+      "Florence Nightingale",
+      "Ada Lovelace",
+      "Marie Curie",
+      "Rosalind Franklin"
+    ],
+    "correctIndex": 2,
+    "explanation": "Marie Curie won the Nobel Prize in Physics in 1903, the first woman to win one."
+  },
+  {
+    "id": "Q085",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Which ancient wonder was a huge statue in Rhodes?",
+    "options": [
+      "Temple of Artemis",
+      "Lighthouse of Alexandria",
+      "Hanging Gardens",
+      "Colossus of Rhodes"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Colossus of Rhodes was a giant bronze statue of the sun god Helios."
+  },
+  {
+    "id": "Q086",
+    "category": "History",
+    "difficulty": "Expert",
+    "question": "Which year did the Magna Carta get sealed in England?",
+    "options": [
+      "1215",
+      "1485",
+      "1066",
+      "1348"
+    ],
+    "correctIndex": 0,
+    "explanation": "King John sealed Magna Carta in 1215, limiting royal power."
+  },
+  {
+    "id": "Q087",
+    "category": "History",
+    "difficulty": "Expert",
+    "question": "Who was the first emperor of unified China?",
+    "options": [
+      "Qin Shi Huang",
+      "Kublai Khan",
+      "Emperor Wu",
+      "Genghis Khan"
+    ],
+    "correctIndex": 0,
+    "explanation": "Qin Shi Huang unified China in 221 BC and became its first emperor."
+  },
+  {
+    "id": "Q088",
+    "category": "History",
+    "difficulty": "Expert",
+    "question": "The Black Death in Europe peaked in which century?",
+    "options": [
+      "13th century",
+      "15th century",
+      "14th century",
+      "12th century"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Black Death plague devastated Europe in the 1340s and 1350s."
+  },
+  {
+    "id": "Q089",
+    "category": "History",
+    "difficulty": "Expert",
+    "question": "Which explorer's 1492 voyage reached the Americas under the Spanish flag?",
+    "options": [
+      "James Cook",
+      "Christopher Columbus",
+      "Ferdinand Magellan",
+      "Vasco da Gama"
+    ],
+    "correctIndex": 1,
+    "explanation": "Christopher Columbus sailed west in 1492 and reached the Caribbean."
+  },
+  {
+    "id": "Q090",
+    "category": "History",
+    "difficulty": "Expert",
+    "question": "In which year was the United Nations founded?",
+    "options": [
+      "1945",
+      "1919",
+      "1955",
+      "1939"
+    ],
+    "correctIndex": 0,
+    "explanation": "The United Nations was founded in 1945 after World War II."
+  },
+  {
+    "id": "Q091",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "What is the capital city of the United Kingdom?",
+    "options": [
+      "Birmingham",
+      "Manchester",
+      "London",
+      "Edinburgh"
+    ],
+    "correctIndex": 2,
+    "explanation": "London is the capital of the United Kingdom."
+  },
+  {
+    "id": "Q092",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "How many years is a term for the President of the United States?",
+    "options": [
+      "6 years",
+      "5 years",
+      "4 years",
+      "2 years"
+    ],
+    "correctIndex": 2,
+    "explanation": "A US presidential term lasts four years."
+  },
+  {
+    "id": "Q093",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "What is the main law-making body in the UK called?",
+    "options": [
+      "Assembly",
+      "Parliament",
+      "Congress",
+      "Senate"
+    ],
+    "correctIndex": 1,
+    "explanation": "The UK Parliament makes laws and consists of the House of Commons and House of Lords."
+  },
+  {
+    "id": "Q094",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "Which organisation has its headquarters in New York and works for world peace?",
+    "options": [
+      "NATO",
+      "World Bank",
+      "European Union",
+      "United Nations"
+    ],
+    "correctIndex": 3,
+    "explanation": "The United Nations is headquartered in New York City."
+  },
+  {
+    "id": "Q095",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "What do citizens do in an election?",
+    "options": [
+      "Pay taxes",
+      "Attend court",
+      "Join the army",
+      "Vote"
+    ],
+    "correctIndex": 3,
+    "explanation": "In an election, citizens vote to choose their representatives."
+  },
+  {
+    "id": "Q096",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "Which country is home to the Eiffel Tower's capital, Paris?",
+    "options": [
+      "France",
+      "Italy",
+      "Spain",
+      "Belgium"
+    ],
+    "correctIndex": 0,
+    "explanation": "Paris is the capital of France."
+  },
+  {
+    "id": "Q097",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "What is the name of the US Congress's upper house?",
+    "options": [
+      "Supreme Court",
+      "Cabinet",
+      "Senate",
+      "House of Representatives"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Senate is the upper house of the US Congress."
+  },
+  {
+    "id": "Q098",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "A country ruled by a king or queen is called what?",
+    "options": [
+      "Monarchy",
+      "Dictatorship",
+      "Democracy",
+      "Republic"
+    ],
+    "correctIndex": 0,
+    "explanation": "A monarchy is a system where a king, queen, or emperor is head of state."
+  },
+  {
+    "id": "Q099",
+    "category": "Politics",
+    "difficulty": "Easy",
+    "question": "Which document sets out the basic laws of the United States?",
+    "options": [
+      "Magna Carta",
+      "Constitution",
+      "Declaration of Independence",
+      "Bill of Rights only"
+    ],
+    "correctIndex": 1,
+    "explanation": "The US Constitution, adopted in 1788, is the supreme law of the United States."
+  },
+  {
+    "id": "Q100",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "How many member states does the European Union have as of 2024?",
+    "options": [
+      "28",
+      "27",
+      "30",
+      "25"
+    ],
+    "correctIndex": 1,
+    "explanation": "The EU has 27 member states after the UK left in 2020."
+  },
+  {
+    "id": "Q101",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "Which city is the headquarters of the European Union's main institutions in Belgium?",
+    "options": [
+      "Luxembourg City",
+      "Brussels",
+      "Paris",
+      "Amsterdam"
+    ],
+    "correctIndex": 1,
+    "explanation": "Brussels hosts the European Commission, Council, and Parliament's main seat."
+  },
+  {
+    "id": "Q102",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "What is the term for a government by the people, where citizens vote?",
+    "options": [
+      "Democracy",
+      "Oligarchy",
+      "Autocracy",
+      "Theocracy"
+    ],
+    "correctIndex": 0,
+    "explanation": "Democracy means rule by the people, usually through elected representatives."
+  },
+  {
+    "id": "Q103",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "Which international court is based in The Hague, Netherlands?",
+    "options": [
+      "European Court of Human Rights",
+      "International Court of Justice",
+      "International Criminal Court only",
+      "Supreme Court of the US"
+    ],
+    "correctIndex": 1,
+    "explanation": "The International Court of Justice, the UN's main court, sits in The Hague."
+  },
+  {
+    "id": "Q104",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "Who is the head of government in India, as of recent years?",
+    "options": [
+      "Chief Justice",
+      "President",
+      "Speaker",
+      "Prime Minister"
+    ],
+    "correctIndex": 3,
+    "explanation": "India's Prime Minister is the head of government; the President is head of state."
+  },
+  {
+    "id": "Q105",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "What does NATO stand for?",
+    "options": [
+      "Northern Alliance Trade Organization",
+      "North American Trade Organization",
+      "National Atlantic Treaty Office",
+      "North Atlantic Treaty Organization"
+    ],
+    "correctIndex": 3,
+    "explanation": "NATO is the North Atlantic Treaty Organization, a military alliance founded in 1949."
+  },
+  {
+    "id": "Q106",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "In the UK, which party leader becomes Prime Minister after winning a general election?",
+    "options": [
+      "Speaker of the House",
+      "Leader of the largest party in the Commons",
+      "Leader of the Lords",
+      "Mayor of London"
+    ],
+    "correctIndex": 1,
+    "explanation": "The leader of the party winning the most Commons seats is usually asked to form a government."
+  },
+  {
+    "id": "Q107",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "Which body is responsible for global health, part of the UN?",
+    "options": [
+      "UNICEF",
+      "World Health Organization",
+      "UNESCO",
+      "World Bank"
+    ],
+    "correctIndex": 1,
+    "explanation": "The World Health Organization (WHO) is the UN agency for international public health."
+  },
+  {
+    "id": "Q108",
+    "category": "Politics",
+    "difficulty": "Medium",
+    "question": "What is a referendum?",
+    "options": [
+      "A parliamentary debate",
+      "A vote by all citizens on a specific question",
+      "A court trial",
+      "A cabinet meeting"
+    ],
+    "correctIndex": 1,
+    "explanation": "A referendum is a direct vote by the electorate on a particular proposal."
+  },
+  {
+    "id": "Q109",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "How many seats are there in the US Senate?",
+    "options": [
+      "535",
+      "100",
+      "435",
+      "50"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Senate has 100 seats, two per state."
+  },
+  {
+    "id": "Q110",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "Which amendment to the US Constitution abolished slavery?",
+    "options": [
+      "13th Amendment",
+      "15th Amendment",
+      "12th Amendment",
+      "14th Amendment"
+    ],
+    "correctIndex": 0,
+    "explanation": "The 13th Amendment, ratified in 1865, abolished slavery in the US."
+  },
+  {
+    "id": "Q111",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "What is the capital of Australia?",
+    "options": [
+      "Perth",
+      "Melbourne",
+      "Sydney",
+      "Canberra"
+    ],
+    "correctIndex": 3,
+    "explanation": "Canberra is Australia's capital, not Sydney or Melbourne."
+  },
+  {
+    "id": "Q112",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "Which country left the European Union in 2020?",
+    "options": [
+      "France",
+      "Netherlands",
+      "Ireland",
+      "United Kingdom"
+    ],
+    "correctIndex": 3,
+    "explanation": "The UK formally left the EU on 31 January 2020, known as Brexit."
+  },
+  {
+    "id": "Q113",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "What is the name of Japan's parliament?",
+    "options": [
+      "Diet",
+      "Knesset",
+      "Duma",
+      "Majlis"
+    ],
+    "correctIndex": 0,
+    "explanation": "Japan's parliament is called the National Diet."
+  },
+  {
+    "id": "Q114",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "Which US president issued the Emancipation Proclamation?",
+    "options": [
+      "Abraham Lincoln",
+      "Andrew Jackson",
+      "Theodore Roosevelt",
+      "George Washington"
+    ],
+    "correctIndex": 0,
+    "explanation": "Abraham Lincoln issued the Emancipation Proclamation in 1863."
+  },
+  {
+    "id": "Q115",
+    "category": "Politics",
+    "difficulty": "Hard",
+    "question": "How often are general elections held in the UK at most, under current law?",
+    "options": [
+      "Every 5 years",
+      "Every 7 years",
+      "Every 4 years",
+      "Every 3 years"
+    ],
+    "correctIndex": 0,
+    "explanation": "UK parliaments last at most five years before a general election must be held."
+  },
+  {
+    "id": "Q116",
+    "category": "Politics",
+    "difficulty": "Expert",
+    "question": "Which country has the largest population in the world as of 2023?",
+    "options": [
+      "United States",
+      "India",
+      "China",
+      "Indonesia"
+    ],
+    "correctIndex": 1,
+    "explanation": "India overtook China as the world's most populous country in 2023."
+  },
+  {
+    "id": "Q117",
+    "category": "Politics",
+    "difficulty": "Expert",
+    "question": "What is the voting age in most democracies, including the UK and US?",
+    "options": [
+      "25",
+      "16",
+      "18",
+      "21"
+    ],
+    "correctIndex": 2,
+    "explanation": "The voting age is 18 in the UK, US, and most democracies."
+  },
+  {
+    "id": "Q118",
+    "category": "Politics",
+    "difficulty": "Expert",
+    "question": "Which international organisation was founded by the Treaty of Rome in 1957?",
+    "options": [
+      "United Nations",
+      "World Trade Organization",
+      "European Economic Community",
+      "NATO"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Treaty of Rome created the European Economic Community, a forerunner of the EU."
+  },
+  {
+    "id": "Q119",
+    "category": "Politics",
+    "difficulty": "Expert",
+    "question": "In the US, who becomes president if both the president and vice president cannot serve?",
+    "options": [
+      "Senate Majority Leader",
+      "Chief Justice",
+      "Speaker of the House",
+      "Secretary of State"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Speaker of the House is next in the line of succession after the vice president."
+  },
+  {
+    "id": "Q120",
+    "category": "Politics",
+    "difficulty": "Expert",
+    "question": "Which form of government is ruled by a small group of people?",
+    "options": [
+      "Republic",
+      "Monarchy",
+      "Democracy",
+      "Oligarchy"
+    ],
+    "correctIndex": 3,
+    "explanation": "An oligarchy is rule by a small group, often wealthy or powerful elites."
+  },
+  {
+    "id": "Q121",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "Which fictional detective lives at 221B Baker Street in London?",
+    "options": [
+      "Miss Marple",
+      "Hercule Poirot",
+      "Philip Marlowe",
+      "Sherlock Holmes"
+    ],
+    "correctIndex": 3,
+    "explanation": "Sherlock Holmes, created by Arthur Conan Doyle, lives at 221B Baker Street."
+  },
+  {
+    "id": "Q122",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "What creature is said to turn into a bat and drink blood?",
+    "options": [
+      "Werewolf",
+      "Zombie",
+      "Vampire",
+      "Ghost"
+    ],
+    "correctIndex": 2,
+    "explanation": "Vampires in folklore are undead beings who drink blood and can turn into bats."
+  },
+  {
+    "id": "Q123",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "Who wrote the novel Dracula?",
+    "options": [
+      "Bram Stoker",
+      "Mary Shelley",
+      "Edgar Allan Poe",
+      "Stephen King"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bram Stoker published Dracula in 1897."
+  },
+  {
+    "id": "Q124",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "What is a ghost said to be?",
+    "options": [
+      "The spirit of a dead person",
+      "A robot",
+      "A living animal",
+      "A type of storm"
+    ],
+    "correctIndex": 0,
+    "explanation": "A ghost is traditionally believed to be the spirit of a dead person."
+  },
+  {
+    "id": "Q125",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "Which monster is said to change from human to wolf at full moon?",
+    "options": [
+      "Werewolf",
+      "Mummy",
+      "Vampire",
+      "Frankenstein's monster"
+    ],
+    "correctIndex": 0,
+    "explanation": "A werewolf is a person who transforms into a wolf, often at full moon."
+  },
+  {
+    "id": "Q126",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "What do you call a house believed to be visited by ghosts?",
+    "options": [
+      "Lighthouse",
+      "Greenhouse",
+      "Haunted house",
+      "Treehouse"
+    ],
+    "correctIndex": 2,
+    "explanation": "A haunted house is a house believed to be inhabited by ghosts."
+  },
+  {
+    "id": "Q127",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "Which author created the detective Hercule Poirot?",
+    "options": [
+      "Raymond Chandler",
+      "Agatha Christie",
+      "Arthur Conan Doyle",
+      "Dorothy L. Sayers"
+    ],
+    "correctIndex": 1,
+    "explanation": "Agatha Christie created Hercule Poirot, the Belgian detective."
+  },
+  {
+    "id": "Q128",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "What object is used in folklore to see if someone is a vampire?",
+    "options": [
+      "A key",
+      "A book",
+      "A mirror",
+      "A candle"
+    ],
+    "correctIndex": 2,
+    "explanation": "In folklore, vampires cast no reflection in a mirror."
+  },
+  {
+    "id": "Q129",
+    "category": "Horror & Mystery",
+    "difficulty": "Easy",
+    "question": "Which classic horror novel features a scientist who creates a living creature from dead body parts?",
+    "options": [
+      "Dracula",
+      "The Strange Case of Dr Jekyll and Mr Hyde",
+      "Frankenstein",
+      "The Picture of Dorian Gray"
+    ],
+    "correctIndex": 2,
+    "explanation": "Mary Shelley's Frankenstein (1818) tells of Victor Frankenstein creating a living creature."
+  },
+  {
+    "id": "Q130",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "Who wrote the short story The Tell-Tale Heart?",
+    "options": [
+      "Shirley Jackson",
+      "Stephen King",
+      "H.P. Lovecraft",
+      "Edgar Allan Poe"
+    ],
+    "correctIndex": 3,
+    "explanation": "Edgar Allan Poe wrote The Tell-Tale Heart, published in 1843."
+  },
+  {
+    "id": "Q131",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "In mystery novels, what is a 'red herring'?",
+    "options": [
+      "A type of fish",
+      "A false clue that misleads",
+      "A detective's hat",
+      "A secret code"
+    ],
+    "correctIndex": 1,
+    "explanation": "A red herring is a misleading clue planted to distract from the real solution."
+  },
+  {
+    "id": "Q132",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "Which fictional town is home to the clown Pennywise in Stephen King's It?",
+    "options": [
+      "Salem's Lot",
+      "Castle Rock",
+      "Bangor",
+      "Derry"
+    ],
+    "correctIndex": 3,
+    "explanation": "Pennywise haunts Derry, Maine, in Stephen King's novel It."
+  },
+  {
+    "id": "Q133",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "What is the name of the hotel in Stephen King's The Shining?",
+    "options": [
+      "Bates Motel",
+      "Hotel California",
+      "Grand Budapest Hotel",
+      "Overlook Hotel"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Overlook Hotel is the isolated setting of The Shining."
+  },
+  {
+    "id": "Q134",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "Who is Sherlock Holmes's loyal friend and companion?",
+    "options": [
+      "Professor Moriarty",
+      "Dr John Watson",
+      "Mycroft Holmes",
+      "Inspector Lestrade"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dr John Watson narrates most Holmes stories and assists his investigations."
+  },
+  {
+    "id": "Q135",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "Which creature in folklore is a reanimated corpse that eats brains?",
+    "options": [
+      "Ghoul",
+      "Zombie",
+      "Poltergeist",
+      "Banshee"
+    ],
+    "correctIndex": 1,
+    "explanation": "Zombies are reanimated corpses in folklore and popular fiction."
+  },
+  {
+    "id": "Q136",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "What does a banshee's cry traditionally foretell in Irish folklore?",
+    "options": [
+      "A wedding",
+      "Good luck",
+      "A death in the family",
+      "Rain"
+    ],
+    "correctIndex": 2,
+    "explanation": "A banshee's wail is said to foretell a death in an Irish family."
+  },
+  {
+    "id": "Q137",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "Which Agatha Christie novel is set on a train, the Orient Express?",
+    "options": [
+      "Murder on the Orient Express",
+      "Death on the Nile",
+      "And Then There Were None",
+      "The ABC Murders"
+    ],
+    "correctIndex": 0,
+    "explanation": "Murder on the Orient Express (1934) features Poirot solving a murder aboard the train."
+  },
+  {
+    "id": "Q138",
+    "category": "Horror & Mystery",
+    "difficulty": "Medium",
+    "question": "What is the name for a spirit that moves objects and makes noises in a house?",
+    "options": [
+      "Wraith",
+      "Phantom",
+      "Poltergeist",
+      "Spectre"
+    ],
+    "correctIndex": 2,
+    "explanation": "A poltergeist is a noisy ghost said to move objects and cause disturbances."
+  },
+  {
+    "id": "Q139",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "Who wrote the Gothic novel The Strange Case of Dr Jekyll and Mr Hyde?",
+    "options": [
+      "Robert Louis Stevenson",
+      "Mary Shelley",
+      "Bram Stoker",
+      "Oscar Wilde"
+    ],
+    "correctIndex": 0,
+    "explanation": "Robert Louis Stevenson published Dr Jekyll and Mr Hyde in 1886."
+  },
+  {
+    "id": "Q140",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "Which detective did Agatha Christie create who lives in the village of St Mary Mead?",
+    "options": [
+      "Ariadne Oliver",
+      "Hercule Poirot",
+      "Miss Marple",
+      "Tommy Beresford"
+    ],
+    "correctIndex": 2,
+    "explanation": "Miss Marple lives in St Mary Mead and solves crimes using village parallels."
+  },
+  {
+    "id": "Q141",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "In folklore, what is said to kill a vampire?",
+    "options": [
+      "Silver bullet",
+      "Wooden stake through the heart",
+      "Iron nail",
+      "Salt water"
+    ],
+    "correctIndex": 1,
+    "explanation": "A wooden stake through the heart is the classic folkloric way to kill a vampire."
+  },
+  {
+    "id": "Q142",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "Which author wrote The Call of Cthulhu?",
+    "options": [
+      "Ambrose Bierce",
+      "Edgar Allan Poe",
+      "M.R. James",
+      "H.P. Lovecraft"
+    ],
+    "correctIndex": 3,
+    "explanation": "H.P. Lovecraft wrote The Call of Cthulhu, published in 1928."
+  },
+  {
+    "id": "Q143",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "What is the name of the fictional killer doll in the Child's Play films?",
+    "options": [
+      "Annabelle",
+      "Chucky",
+      "Slappy",
+      "Billy"
+    ],
+    "correctIndex": 1,
+    "explanation": "Chucky is the killer doll possessed by a serial killer in Child's Play."
+  },
+  {
+    "id": "Q144",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "Which classic mystery novel features ten strangers invited to an island?",
+    "options": [
+      "The Hound of the Baskervilles",
+      "Rebecca",
+      "And Then There Were None",
+      "The Murder of Roger Ackroyd"
+    ],
+    "correctIndex": 2,
+    "explanation": "Agatha Christie's And Then There Were None strands ten people on an island."
+  },
+  {
+    "id": "Q145",
+    "category": "Horror & Mystery",
+    "difficulty": "Hard",
+    "question": "Who is the arch-enemy of Sherlock Holmes?",
+    "options": [
+      "Irene Adler",
+      "Charles Augustus Milverton",
+      "Colonel Moran",
+      "Professor Moriarty"
+    ],
+    "correctIndex": 3,
+    "explanation": "Professor James Moriarty is Holmes's criminal mastermind nemesis."
+  },
+  {
+    "id": "Q146",
+    "category": "Horror & Mystery",
+    "difficulty": "Expert",
+    "question": "Which 1897 novel introduced Count Dracula?",
+    "options": [
+      "Dracula",
+      "Carmilla",
+      "The Vampyre",
+      "Varney the Vampire"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bram Stoker's Dracula was published in 1897."
+  },
+  {
+    "id": "Q147",
+    "category": "Horror & Mystery",
+    "difficulty": "Expert",
+    "question": "What is the name of the ship in the novel Dracula that brings the Count to England?",
+    "options": [
+      "Endeavour",
+      "Demeter",
+      "Mary Celeste",
+      "Beagle"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Russian ship Demeter carries Dracula's coffin to Whitby."
+  },
+  {
+    "id": "Q148",
+    "category": "Horror & Mystery",
+    "difficulty": "Expert",
+    "question": "Who wrote the novel The Haunting of Hill House?",
+    "options": [
+      "Clive Barker",
+      "Stephen King",
+      "Shirley Jackson",
+      "Anne Rice"
+    ],
+    "correctIndex": 2,
+    "explanation": "Shirley Jackson published The Haunting of Hill House in 1959."
+  },
+  {
+    "id": "Q149",
+    "category": "Horror & Mystery",
+    "difficulty": "Expert",
+    "question": "In which Edgar Allan Poe poem does a raven say 'Nevermore'?",
+    "options": [
+      "Annabel Lee",
+      "The Raven",
+      "Ulalume",
+      "The Bells"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Raven (1845) features a raven repeating the word Nevermore."
+  },
+  {
+    "id": "Q150",
+    "category": "Horror & Mystery",
+    "difficulty": "Expert",
+    "question": "What is the term for a locked-room mystery where a crime seems impossible?",
+    "options": [
+      "Whodunit",
+      "Cozy mystery",
+      "Locked-room mystery",
+      "Police procedural"
+    ],
+    "correctIndex": 2,
+    "explanation": "A locked-room mystery presents a crime in a sealed space with no apparent way in or out."
+  },
+  {
+    "id": "Q151",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "What is the largest ocean on Earth?",
+    "options": [
+      "Atlantic Ocean",
+      "Arctic Ocean",
+      "Pacific Ocean",
+      "Indian Ocean"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Pacific Ocean is the largest, covering more area than all land combined."
+  },
+  {
+    "id": "Q152",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which is the longest river in the world?",
+    "options": [
+      "Mississippi",
+      "Amazon",
+      "Yangtze",
+      "Nile"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Nile is generally considered the longest river, at about 6,650 kilometres."
+  },
+  {
+    "id": "Q153",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "What is the capital of France?",
+    "options": [
+      "Lyon",
+      "Marseille",
+      "Nice",
+      "Paris"
+    ],
+    "correctIndex": 3,
+    "explanation": "Paris is the capital of France."
+  },
+  {
+    "id": "Q154",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which desert is the largest hot desert in the world?",
+    "options": [
+      "Kalahari Desert",
+      "Sahara Desert",
+      "Mojave Desert",
+      "Gobi Desert"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Sahara in North Africa is the largest hot desert."
+  },
+  {
+    "id": "Q155",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Mount Everest lies on the border of Nepal and which other country?",
+    "options": [
+      "Pakistan",
+      "Bhutan",
+      "India",
+      "China"
+    ],
+    "correctIndex": 3,
+    "explanation": "Mount Everest sits on the Nepal-China border."
+  },
+  {
+    "id": "Q156",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which continent is the Sahara Desert located on?",
+    "options": [
+      "Africa",
+      "Australia",
+      "South America",
+      "Asia"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Sahara covers much of North Africa."
+  },
+  {
+    "id": "Q157",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "What is the capital of Japan?",
+    "options": [
+      "Osaka",
+      "Kyoto",
+      "Tokyo",
+      "Nagoya"
+    ],
+    "correctIndex": 2,
+    "explanation": "Tokyo is the capital of Japan."
+  },
+  {
+    "id": "Q158",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which country is home to the kangaroo?",
+    "options": [
+      "Australia",
+      "New Zealand",
+      "South Africa",
+      "Brazil"
+    ],
+    "correctIndex": 0,
+    "explanation": "Kangaroos are native to Australia."
+  },
+  {
+    "id": "Q159",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "How many continents are there on Earth?",
+    "options": [
+      "5",
+      "7",
+      "6",
+      "8"
+    ],
+    "correctIndex": 1,
+    "explanation": "There are seven continents: Africa, Antarctica, Asia, Europe, North America, Australia, and South America."
+  },
+  {
+    "id": "Q160",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the capital of Canada?",
+    "options": [
+      "Montreal",
+      "Ottawa",
+      "Toronto",
+      "Vancouver"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ottawa is the capital of Canada."
+  },
+  {
+    "id": "Q161",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which river flows through London?",
+    "options": [
+      "Thames",
+      "Rhine",
+      "Danube",
+      "Seine"
+    ],
+    "correctIndex": 0,
+    "explanation": "The River Thames flows through London."
+  },
+  {
+    "id": "Q162",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the smallest continent by land area?",
+    "options": [
+      "Europe",
+      "South America",
+      "Antarctica",
+      "Australia"
+    ],
+    "correctIndex": 3,
+    "explanation": "Australia is the smallest continent by land area."
+  },
+  {
+    "id": "Q163",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which country has the largest population in Africa?",
+    "options": [
+      "Ethiopia",
+      "South Africa",
+      "Nigeria",
+      "Egypt"
+    ],
+    "correctIndex": 2,
+    "explanation": "Nigeria is Africa's most populous country."
+  },
+  {
+    "id": "Q164",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the capital of Brazil?",
+    "options": [
+      "Brasilia",
+      "Salvador",
+      "Sao Paulo",
+      "Rio de Janeiro"
+    ],
+    "correctIndex": 0,
+    "explanation": "Brasilia has been Brazil's capital since 1960."
+  },
+  {
+    "id": "Q165",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which mountain range separates Europe and Asia?",
+    "options": [
+      "Alps",
+      "Andes",
+      "Ural Mountains",
+      "Himalayas"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Ural Mountains are the traditional boundary between Europe and Asia in Russia."
+  },
+  {
+    "id": "Q166",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which sea separates Europe and Africa?",
+    "options": [
+      "Red Sea",
+      "Mediterranean Sea",
+      "Black Sea",
+      "Baltic Sea"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Mediterranean Sea lies between Europe to the north and Africa to the south."
+  },
+  {
+    "id": "Q167",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the capital of Egypt?",
+    "options": [
+      "Giza",
+      "Cairo",
+      "Alexandria",
+      "Luxor"
+    ],
+    "correctIndex": 1,
+    "explanation": "Cairo is the capital and largest city of Egypt."
+  },
+  {
+    "id": "Q168",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which country is the largest by land area?",
+    "options": [
+      "China",
+      "Canada",
+      "United States",
+      "Russia"
+    ],
+    "correctIndex": 3,
+    "explanation": "Russia is the world's largest country by land area."
+  },
+  {
+    "id": "Q169",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "What is the capital of Iceland?",
+    "options": [
+      "Bergen",
+      "Reykjavik",
+      "Helsinki",
+      "Oslo"
+    ],
+    "correctIndex": 1,
+    "explanation": "Reykjavik is the capital of Iceland."
+  },
+  {
+    "id": "Q170",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which is the deepest lake in the world?",
+    "options": [
+      "Lake Baikal",
+      "Lake Tanganyika",
+      "Great Slave Lake",
+      "Caspian Sea"
+    ],
+    "correctIndex": 0,
+    "explanation": "Lake Baikal in Siberia is the deepest lake, over 1,600 metres deep."
+  },
+  {
+    "id": "Q171",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which African country was formerly known as Abyssinia?",
+    "options": [
+      "Somalia",
+      "Ethiopia",
+      "Sudan",
+      "Kenya"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ethiopia was historically known as Abyssinia."
+  },
+  {
+    "id": "Q172",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "What is the capital of New Zealand?",
+    "options": [
+      "Auckland",
+      "Wellington",
+      "Queenstown",
+      "Christchurch"
+    ],
+    "correctIndex": 1,
+    "explanation": "Wellington is New Zealand's capital."
+  },
+  {
+    "id": "Q173",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which strait separates Spain and Morocco?",
+    "options": [
+      "Strait of Gibraltar",
+      "Strait of Hormuz",
+      "Strait of Malacca",
+      "Bosphorus"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Strait of Gibraltar connects the Atlantic to the Mediterranean between Spain and Morocco."
+  },
+  {
+    "id": "Q174",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which is the longest mountain range in the world on land?",
+    "options": [
+      "Alps",
+      "Andes",
+      "Himalayas",
+      "Rocky Mountains"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Andes run about 7,000 kilometres along South America's west coast."
+  },
+  {
+    "id": "Q175",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "What is the capital of Turkey?",
+    "options": [
+      "Ankara",
+      "Istanbul",
+      "Izmir",
+      "Antalya"
+    ],
+    "correctIndex": 0,
+    "explanation": "Ankara is Turkey's capital; Istanbul is its largest city."
+  },
+  {
+    "id": "Q176",
+    "category": "Geography",
+    "difficulty": "Expert",
+    "question": "Which country has the most natural lakes in the world?",
+    "options": [
+      "Canada",
+      "Finland",
+      "Russia",
+      "United States"
+    ],
+    "correctIndex": 0,
+    "explanation": "Canada has more lakes than any other country, with hundreds of thousands."
+  },
+  {
+    "id": "Q177",
+    "category": "Geography",
+    "difficulty": "Expert",
+    "question": "What is the only country that is also a continent?",
+    "options": [
+      "Greenland",
+      "Australia",
+      "Madagascar",
+      "New Zealand"
+    ],
+    "correctIndex": 1,
+    "explanation": "Australia is both a country and a continent."
+  },
+  {
+    "id": "Q178",
+    "category": "Geography",
+    "difficulty": "Expert",
+    "question": "Which river is the longest in South America?",
+    "options": [
+      "Amazon River",
+      "Orinoco River",
+      "Parana River",
+      "Sao Francisco River"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Amazon is South America's longest river and carries the most water."
+  },
+  {
+    "id": "Q179",
+    "category": "Geography",
+    "difficulty": "Expert",
+    "question": "What is the capital of Kazakhstan?",
+    "options": [
+      "Tashkent",
+      "Almaty",
+      "Astana",
+      "Bishkek"
+    ],
+    "correctIndex": 2,
+    "explanation": "Astana is the capital of Kazakhstan; Almaty is the former capital."
+  },
+  {
+    "id": "Q180",
+    "category": "Geography",
+    "difficulty": "Expert",
+    "question": "Which island country is located south-east of India in the Indian Ocean?",
+    "options": [
+      "Mauritius",
+      "Maldives",
+      "Sri Lanka",
+      "Madagascar"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sri Lanka is the island nation just south-east of India."
+  },
+  {
+    "id": "Q181",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What does CPU stand for?",
+    "options": [
+      "Central Processing Unit",
+      "Control Processing Unit",
+      "Computer Personal Unit",
+      "Central Program Utility"
+    ],
+    "correctIndex": 0,
+    "explanation": "CPU stands for Central Processing Unit, the main processor of a computer."
+  },
+  {
+    "id": "Q182",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What does WWW stand for?",
+    "options": [
+      "World Web Window",
+      "World Wide Web",
+      "Wide World Web",
+      "Web World Wide"
+    ],
+    "correctIndex": 1,
+    "explanation": "WWW stands for World Wide Web."
+  },
+  {
+    "id": "Q183",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "Which company created the iPhone?",
+    "options": [
+      "Apple",
+      "Google",
+      "Samsung",
+      "Microsoft"
+    ],
+    "correctIndex": 0,
+    "explanation": "Apple launched the first iPhone in 2007."
+  },
+  {
+    "id": "Q184",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What is the main language used to build web pages?",
+    "options": [
+      "Java",
+      "Python",
+      "HTML",
+      "C++"
+    ],
+    "correctIndex": 2,
+    "explanation": "HTML structures web pages, usually styled with CSS and made interactive with JavaScript."
+  },
+  {
+    "id": "Q185",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "Which device is used to type on a computer?",
+    "options": [
+      "Monitor",
+      "Printer",
+      "Keyboard",
+      "Speaker"
+    ],
+    "correctIndex": 2,
+    "explanation": "A keyboard is the main input device for typing."
+  },
+  {
+    "id": "Q186",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What does Wi-Fi allow devices to do?",
+    "options": [
+      "Charge by cable only",
+      "Print in 3D",
+      "Play DVDs",
+      "Connect wirelessly to a network"
+    ],
+    "correctIndex": 3,
+    "explanation": "Wi-Fi provides wireless network connections."
+  },
+  {
+    "id": "Q187",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "Which of these is a web browser?",
+    "options": [
+      "Photoshop",
+      "Word",
+      "Excel",
+      "Chrome"
+    ],
+    "correctIndex": 3,
+    "explanation": "Google Chrome is a web browser."
+  },
+  {
+    "id": "Q188",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What is a password used for?",
+    "options": [
+      "To print documents",
+      "To prove identity and protect an account",
+      "To delete files",
+      "To speed up a computer"
+    ],
+    "correctIndex": 1,
+    "explanation": "A password verifies identity and helps keep accounts secure."
+  },
+  {
+    "id": "Q189",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "What does USB stand for?",
+    "options": [
+      "Universal Storage Box",
+      "Universal Serial Bus",
+      "Unified Serial Backup",
+      "United System Board"
+    ],
+    "correctIndex": 1,
+    "explanation": "USB stands for Universal Serial Bus."
+  },
+  {
+    "id": "Q190",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Who co-founded Microsoft with Bill Gates?",
+    "options": [
+      "Larry Page",
+      "Jeff Bezos",
+      "Paul Allen",
+      "Steve Jobs"
+    ],
+    "correctIndex": 2,
+    "explanation": "Bill Gates and Paul Allen founded Microsoft in 1975."
+  },
+  {
+    "id": "Q191",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What does AI stand for in computing?",
+    "options": [
+      "Analogue Input",
+      "Artificial Intelligence",
+      "Automated Internet",
+      "Advanced Interface"
+    ],
+    "correctIndex": 1,
+    "explanation": "AI stands for Artificial Intelligence."
+  },
+  {
+    "id": "Q192",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which programming language is known for its snake logo and readability?",
+    "options": [
+      "Java",
+      "Go",
+      "Python",
+      "Ruby"
+    ],
+    "correctIndex": 2,
+    "explanation": "Python is known for readable syntax; its name comes from Monty Python, not the snake, but it is widely associated with one."
+  },
+  {
+    "id": "Q193",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What is the binary number system based on?",
+    "options": [
+      "Digits 0-9",
+      "Digits 0-7",
+      "Digits 0 and 1",
+      "Letters A-F"
+    ],
+    "correctIndex": 2,
+    "explanation": "Binary uses only 0 and 1, which map to off and on in electronics."
+  },
+  {
+    "id": "Q194",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which company developed the Android operating system?",
+    "options": [
+      "Samsung",
+      "Nokia",
+      "Google",
+      "Apple"
+    ],
+    "correctIndex": 2,
+    "explanation": "Google acquired Android and now leads its development."
+  },
+  {
+    "id": "Q195",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What does RAM stand for?",
+    "options": [
+      "Rapid Action Machine",
+      "Remote Access Module",
+      "Random Access Memory",
+      "Read Access Memory"
+    ],
+    "correctIndex": 2,
+    "explanation": "RAM is Random Access Memory, temporary working memory for a computer."
+  },
+  {
+    "id": "Q196",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which social media platform is known for short posts originally limited to 140 characters?",
+    "options": [
+      "Facebook",
+      "LinkedIn",
+      "X (Twitter)",
+      "Instagram"
+    ],
+    "correctIndex": 2,
+    "explanation": "Twitter, now X, originally limited posts to 140 characters."
+  },
+  {
+    "id": "Q197",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What is a common unit for measuring computer storage?",
+    "options": [
+      "Byte",
+      "Volt",
+      "Pixel",
+      "Hertz"
+    ],
+    "correctIndex": 0,
+    "explanation": "Storage is measured in bytes, kilobytes, megabytes, gigabytes, and terabytes."
+  },
+  {
+    "id": "Q198",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which technology lets you make video calls over the internet, like Zoom?",
+    "options": [
+      "Bluetooth only",
+      "GPS",
+      "NFC",
+      "VoIP and video conferencing"
+    ],
+    "correctIndex": 3,
+    "explanation": "Video conferencing apps use internet protocols to carry voice and video."
+  },
+  {
+    "id": "Q199",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "In computing, what does HTTP stand for?",
+    "options": [
+      "Hyperlink Text Transmission Program",
+      "Host Transfer Text Protocol",
+      "HyperText Transfer Protocol",
+      "High Transfer Text Process"
+    ],
+    "correctIndex": 2,
+    "explanation": "HTTP is HyperText Transfer Protocol, used to transfer web pages."
+  },
+  {
+    "id": "Q200",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "Who is credited with inventing the World Wide Web?",
+    "options": [
+      "Tim Berners-Lee",
+      "Vint Cerf",
+      "Steve Jobs",
+      "Bill Gates"
+    ],
+    "correctIndex": 0,
+    "explanation": "Tim Berners-Lee invented the World Wide Web in 1989 at CERN."
+  },
+  {
+    "id": "Q201",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "What is the name of the first programmable computer concept by Charles Babbage?",
+    "options": [
+      "ENIAC",
+      "Analytical Engine",
+      "Colossus",
+      "UNIVAC"
+    ],
+    "correctIndex": 1,
+    "explanation": "Babbage designed the Analytical Engine in the 1830s."
+  },
+  {
+    "id": "Q202",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "Which data structure uses first-in, first-out ordering?",
+    "options": [
+      "Queue",
+      "Graph",
+      "Stack",
+      "Tree"
+    ],
+    "correctIndex": 0,
+    "explanation": "A queue processes items first-in, first-out; a stack is last-in, first-out."
+  },
+  {
+    "id": "Q203",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "What does SQL stand for?",
+    "options": [
+      "System Query Logic",
+      "Structured Query Language",
+      "Standard Question Language",
+      "Simple Quick Language"
+    ],
+    "correctIndex": 1,
+    "explanation": "SQL is Structured Query Language, used to manage databases."
+  },
+  {
+    "id": "Q204",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "Which type of memory is non-volatile and keeps data without power?",
+    "options": [
+      "Register",
+      "ROM / Flash storage",
+      "Cache",
+      "RAM"
+    ],
+    "correctIndex": 1,
+    "explanation": "ROM and flash storage retain data without power, unlike RAM."
+  },
+  {
+    "id": "Q205",
+    "category": "Technology",
+    "difficulty": "Hard",
+    "question": "What is phishing?",
+    "options": [
+      "A scam that tricks people into sharing passwords",
+      "A fishing game",
+      "A type of virus scan",
+      "A fast internet cable"
+    ],
+    "correctIndex": 0,
+    "explanation": "Phishing uses fake messages to trick people into revealing passwords or personal data."
+  },
+  {
+    "id": "Q206",
+    "category": "Technology",
+    "difficulty": "Expert",
+    "question": "How many bits are in one byte?",
+    "options": [
+      "8",
+      "32",
+      "16",
+      "4"
+    ],
+    "correctIndex": 0,
+    "explanation": "One byte contains 8 bits."
+  },
+  {
+    "id": "Q207",
+    "category": "Technology",
+    "difficulty": "Expert",
+    "question": "Which protocol is used to send email between servers?",
+    "options": [
+      "SSH",
+      "SMTP",
+      "HTTP",
+      "FTP"
+    ],
+    "correctIndex": 1,
+    "explanation": "SMTP, Simple Mail Transfer Protocol, sends email between servers."
+  },
+  {
+    "id": "Q208",
+    "category": "Technology",
+    "difficulty": "Expert",
+    "question": "What does DNS do on the internet?",
+    "options": [
+      "Translates domain names to IP addresses",
+      "Blocks viruses",
+      "Stores web pages",
+      "Encrypts passwords"
+    ],
+    "correctIndex": 0,
+    "explanation": "DNS maps human-readable domain names to numeric IP addresses."
+  },
+  {
+    "id": "Q209",
+    "category": "Technology",
+    "difficulty": "Expert",
+    "question": "Which company created the Java programming language?",
+    "options": [
+      "Microsoft",
+      "Sun Microsystems",
+      "Oracle originally",
+      "IBM"
+    ],
+    "correctIndex": 1,
+    "explanation": "Java was created at Sun Microsystems in the 1990s; Oracle later acquired Sun."
+  },
+  {
+    "id": "Q210",
+    "category": "Technology",
+    "difficulty": "Expert",
+    "question": "What is the term for software that is free to use and whose source code can be modified?",
+    "options": [
+      "Firmware",
+      "Open-source software",
+      "Proprietary software",
+      "Shareware"
+    ],
+    "correctIndex": 1,
+    "explanation": "Open-source software makes its source code available for anyone to inspect and modify."
+  },
+  {
+    "id": "Q211",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Which animated film features a clownfish named Nemo?",
+    "options": [
+      "Moana",
+      "The Little Mermaid",
+      "Shark Tale",
+      "Finding Nemo"
+    ],
+    "correctIndex": 3,
+    "explanation": "Finding Nemo (2003) follows Marlin searching for his son Nemo."
+  },
+  {
+    "id": "Q212",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Who played Jack in the film Titanic?",
+    "options": [
+      "Johnny Depp",
+      "Tom Cruise",
+      "Leonardo DiCaprio",
+      "Brad Pitt"
+    ],
+    "correctIndex": 2,
+    "explanation": "Leonardo DiCaprio played Jack Dawson in Titanic (1997)."
+  },
+  {
+    "id": "Q213",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Which singer is known as the King of Pop?",
+    "options": [
+      "Michael Jackson",
+      "Elvis Presley",
+      "Prince",
+      "Freddie Mercury"
+    ],
+    "correctIndex": 0,
+    "explanation": "Michael Jackson is widely known as the King of Pop."
+  },
+  {
+    "id": "Q214",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "What is the name of the wizard school in Harry Potter?",
+    "options": [
+      "Middle-earth",
+      "Narnia",
+      "Hogwarts",
+      "Neverland"
+    ],
+    "correctIndex": 2,
+    "explanation": "Harry Potter attends Hogwarts School of Witchcraft and Wizardry."
+  },
+  {
+    "id": "Q215",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Which instrument has 88 keys?",
+    "options": [
+      "Guitar",
+      "Piano",
+      "Violin",
+      "Flute"
+    ],
+    "correctIndex": 1,
+    "explanation": "A standard piano has 88 keys."
+  },
+  {
+    "id": "Q216",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Which film series features a character called Luke Skywalker?",
+    "options": [
+      "The Matrix",
+      "Star Trek",
+      "Star Wars",
+      "Avatar"
+    ],
+    "correctIndex": 2,
+    "explanation": "Luke Skywalker is a central hero in Star Wars."
+  },
+  {
+    "id": "Q217",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "How many players are in a standard band called a quartet?",
+    "options": [
+      "6",
+      "5",
+      "4",
+      "3"
+    ],
+    "correctIndex": 2,
+    "explanation": "A quartet has four musicians."
+  },
+  {
+    "id": "Q218",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "Which Disney film features a snowman named Olaf?",
+    "options": [
+      "Moana",
+      "Tangled",
+      "Brave",
+      "Frozen"
+    ],
+    "correctIndex": 3,
+    "explanation": "Olaf is the snowman in Frozen (2013)."
+  },
+  {
+    "id": "Q219",
+    "category": "Entertainment",
+    "difficulty": "Easy",
+    "question": "What do the Academy Awards, given for film, also call their statuette?",
+    "options": [
+      "Tony",
+      "Oscar",
+      "Emmy",
+      "Grammy"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Academy Award statuette is nicknamed the Oscar."
+  },
+  {
+    "id": "Q220",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Who directed the film Jaws?",
+    "options": [
+      "Ridley Scott",
+      "Steven Spielberg",
+      "George Lucas",
+      "Martin Scorsese"
+    ],
+    "correctIndex": 1,
+    "explanation": "Steven Spielberg directed Jaws in 1975."
+  },
+  {
+    "id": "Q221",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Which band released the album Abbey Road?",
+    "options": [
+      "The Rolling Stones",
+      "Queen",
+      "Pink Floyd",
+      "The Beatles"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Beatles released Abbey Road in 1969."
+  },
+  {
+    "id": "Q222",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Who wrote the Harry Potter books?",
+    "options": [
+      "J.R.R. Tolkien",
+      "C.S. Lewis",
+      "J.K. Rowling",
+      "Roald Dahl"
+    ],
+    "correctIndex": 2,
+    "explanation": "J.K. Rowling wrote the Harry Potter series."
+  },
+  {
+    "id": "Q223",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Which actor played Iron Man in the Marvel films?",
+    "options": [
+      "Robert Downey Jr.",
+      "Mark Ruffalo",
+      "Chris Hemsworth",
+      "Chris Evans"
+    ],
+    "correctIndex": 0,
+    "explanation": "Robert Downey Jr. played Tony Stark, or Iron Man."
+  },
+  {
+    "id": "Q224",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "What is the highest-selling album of all time by a solo artist, by Michael Jackson?",
+    "options": [
+      "Thriller",
+      "Off the Wall",
+      "Dangerous",
+      "Bad"
+    ],
+    "correctIndex": 0,
+    "explanation": "Thriller (1982) is the best-selling album of all time."
+  },
+  {
+    "id": "Q225",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Which TV show features the Iron Throne?",
+    "options": [
+      "Game of Thrones",
+      "The Witcher",
+      "Breaking Bad",
+      "The Crown"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Iron Throne is the seat of power in Game of Thrones."
+  },
+  {
+    "id": "Q226",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Who composed the Four Seasons?",
+    "options": [
+      "Bach",
+      "Mozart",
+      "Vivaldi",
+      "Beethoven"
+    ],
+    "correctIndex": 2,
+    "explanation": "Antonio Vivaldi composed The Four Seasons in the 1720s."
+  },
+  {
+    "id": "Q227",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Which film won the first Academy Award for Best Picture?",
+    "options": [
+      "Sunrise",
+      "The Jazz Singer",
+      "Wings",
+      "Metropolis"
+    ],
+    "correctIndex": 2,
+    "explanation": "Wings won Best Picture at the first Academy Awards in 1929."
+  },
+  {
+    "id": "Q228",
+    "category": "Entertainment",
+    "difficulty": "Medium",
+    "question": "Which cartoon character lives in a pineapple under the sea?",
+    "options": [
+      "Scooby-Doo",
+      "SpongeBob SquarePants",
+      "Mickey Mouse",
+      "Bugs Bunny"
+    ],
+    "correctIndex": 1,
+    "explanation": "SpongeBob SquarePants lives in a pineapple in Bikini Bottom."
+  },
+  {
+    "id": "Q229",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "Which film features the quote 'May the Force be with you'?",
+    "options": [
+      "Star Trek",
+      "Dune",
+      "Avatar",
+      "Star Wars"
+    ],
+    "correctIndex": 3,
+    "explanation": "The line is from Star Wars."
+  },
+  {
+    "id": "Q230",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "Who played the Joker in The Dark Knight (2008)?",
+    "options": [
+      "Jack Nicholson",
+      "Joaquin Phoenix",
+      "Heath Ledger",
+      "Jared Leto"
+    ],
+    "correctIndex": 2,
+    "explanation": "Heath Ledger played the Joker and won a posthumous Oscar for the role."
+  },
+  {
+    "id": "Q231",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "Which singer released the song 'Bohemian Rhapsody' with Queen?",
+    "options": [
+      "Freddie Mercury",
+      "Elton John",
+      "David Bowie",
+      "Paul McCartney"
+    ],
+    "correctIndex": 0,
+    "explanation": "Freddie Mercury wrote and sang lead on Bohemian Rhapsody."
+  },
+  {
+    "id": "Q232",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "In which year was the first Toy Story film released?",
+    "options": [
+      "1993",
+      "1995",
+      "2001",
+      "1998"
+    ],
+    "correctIndex": 1,
+    "explanation": "Toy Story, the first fully computer-animated feature film, was released in 1995."
+  },
+  {
+    "id": "Q233",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "Which author created the character Sherlock Holmes?",
+    "options": [
+      "Agatha Christie",
+      "Edgar Allan Poe",
+      "Arthur Conan Doyle",
+      "Charles Dickens"
+    ],
+    "correctIndex": 2,
+    "explanation": "Arthur Conan Doyle created Sherlock Holmes in 1887."
+  },
+  {
+    "id": "Q234",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "What is the name of the fictional continent in Game of Thrones where most of the story takes place?",
+    "options": [
+      "Narnia",
+      "Middle-earth",
+      "Essos",
+      "Westeros"
+    ],
+    "correctIndex": 3,
+    "explanation": "Most of Game of Thrones takes place in Westeros."
+  },
+  {
+    "id": "Q235",
+    "category": "Entertainment",
+    "difficulty": "Hard",
+    "question": "Which musical tells the story of Alexander Hamilton?",
+    "options": [
+      "Hamilton",
+      "Chicago",
+      "Les Miserables",
+      "Wicked"
+    ],
+    "correctIndex": 0,
+    "explanation": "Hamilton, by Lin-Manuel Miranda, tells Alexander Hamilton's life story."
+  },
+  {
+    "id": "Q236",
+    "category": "Entertainment",
+    "difficulty": "Expert",
+    "question": "Who directed the film Inception?",
+    "options": [
+      "Denis Villeneuve",
+      "James Cameron",
+      "Christopher Nolan",
+      "Quentin Tarantino"
+    ],
+    "correctIndex": 2,
+    "explanation": "Christopher Nolan directed Inception (2010)."
+  },
+  {
+    "id": "Q237",
+    "category": "Entertainment",
+    "difficulty": "Expert",
+    "question": "Which instrument did Yo-Yo Ma famously play?",
+    "options": [
+      "Violin",
+      "Cello",
+      "Flute",
+      "Piano"
+    ],
+    "correctIndex": 1,
+    "explanation": "Yo-Yo Ma is a world-famous cellist."
+  },
+  {
+    "id": "Q238",
+    "category": "Entertainment",
+    "difficulty": "Expert",
+    "question": "What was the first feature-length animated film released by Disney?",
+    "options": [
+      "Fantasia",
+      "Snow White and the Seven Dwarfs",
+      "Dumbo",
+      "Pinocchio"
+    ],
+    "correctIndex": 1,
+    "explanation": "Snow White and the Seven Dwarfs (1937) was Disney's first feature-length animated film."
+  },
+  {
+    "id": "Q239",
+    "category": "Entertainment",
+    "difficulty": "Expert",
+    "question": "Which band's lead singer was Freddie Mercury?",
+    "options": [
+      "Led Zeppelin",
+      "The Beatles",
+      "The Who",
+      "Queen"
+    ],
+    "correctIndex": 3,
+    "explanation": "Freddie Mercury was the lead singer of Queen."
+  },
+  {
+    "id": "Q240",
+    "category": "Entertainment",
+    "difficulty": "Expert",
+    "question": "In which city is the Hollywood Walk of Fame located?",
+    "options": [
+      "Los Angeles",
+      "San Francisco",
+      "New York",
+      "Las Vegas"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Hollywood Walk of Fame is in Hollywood, Los Angeles."
+  },
+  {
+    "id": "Q241",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "How many days are there in a leap year?",
+    "options": [
+      "366",
+      "367",
+      "365",
+      "364"
+    ],
+    "correctIndex": 0,
+    "explanation": "A leap year has 366 days, with an extra day in February."
+  },
+  {
+    "id": "Q242",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "What colour do you get by mixing blue and yellow paint?",
+    "options": [
+      "Orange",
+      "Purple",
+      "Brown",
+      "Green"
+    ],
+    "correctIndex": 3,
+    "explanation": "Blue and yellow make green."
+  },
+  {
+    "id": "Q243",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "How many minutes are in one hour?",
+    "options": [
+      "60",
+      "90",
+      "30",
+      "100"
+    ],
+    "correctIndex": 0,
+    "explanation": "There are 60 minutes in one hour."
+  },
+  {
+    "id": "Q244",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "What is the largest mammal in the world?",
+    "options": [
+      "Elephant",
+      "Hippopotamus",
+      "Blue whale",
+      "Giraffe"
+    ],
+    "correctIndex": 2,
+    "explanation": "The blue whale is the largest animal ever known to have lived."
+  },
+  {
+    "id": "Q245",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "Which season comes after summer?",
+    "options": [
+      "Autumn",
+      "Winter",
+      "Spring",
+      "Summer"
+    ],
+    "correctIndex": 0,
+    "explanation": "Autumn, also called fall, follows summer."
+  },
+  {
+    "id": "Q246",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "How many sides does a triangle have?",
+    "options": [
+      "5",
+      "4",
+      "3",
+      "2"
+    ],
+    "correctIndex": 2,
+    "explanation": "A triangle has three sides."
+  },
+  {
+    "id": "Q247",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "What is the first letter of the English alphabet?",
+    "options": [
+      "C",
+      "A",
+      "Z",
+      "B"
+    ],
+    "correctIndex": 1,
+    "explanation": "A is the first letter of the English alphabet."
+  },
+  {
+    "id": "Q248",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "Which animal is known as man's best friend?",
+    "options": [
+      "Horse",
+      "Dog",
+      "Cat",
+      "Parrot"
+    ],
+    "correctIndex": 1,
+    "explanation": "Dogs are often called man's best friend for their loyalty."
+  },
+  {
+    "id": "Q249",
+    "category": "General Knowledge",
+    "difficulty": "Easy",
+    "question": "How many colours are in a rainbow?",
+    "options": [
+      "7",
+      "8",
+      "5",
+      "6"
+    ],
+    "correctIndex": 0,
+    "explanation": "A rainbow traditionally has seven colours: red, orange, yellow, green, blue, indigo, and violet."
+  },
+  {
+    "id": "Q250",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "What is the currency of Japan?",
+    "options": [
+      "Yuan",
+      "Yen",
+      "Ringgit",
+      "Won"
+    ],
+    "correctIndex": 1,
+    "explanation": "Japan's currency is the yen."
+  },
+  {
+    "id": "Q251",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "Which fruit has its seeds on the outside?",
+    "options": [
+      "Banana",
+      "Apple",
+      "Strawberry",
+      "Grape"
+    ],
+    "correctIndex": 2,
+    "explanation": "Strawberries carry their seeds, called achenes, on the outside."
+  },
+  {
+    "id": "Q252",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "How many hours are in three days?",
+    "options": [
+      "48",
+      "96",
+      "72",
+      "24"
+    ],
+    "correctIndex": 2,
+    "explanation": "Three days times 24 hours equals 72 hours."
+  },
+  {
+    "id": "Q253",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "Which metal is liquid at room temperature?",
+    "options": [
+      "Iron",
+      "Mercury",
+      "Aluminium",
+      "Copper"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mercury is the only metal that is liquid at room temperature."
+  },
+  {
+    "id": "Q254",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "What is the main ingredient in guacamole?",
+    "options": [
+      "Avocado",
+      "Tomato",
+      "Pepper",
+      "Onion"
+    ],
+    "correctIndex": 0,
+    "explanation": "Guacamole is made mainly from mashed avocado."
+  },
+  {
+    "id": "Q255",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "Which bird is a symbol of peace?",
+    "options": [
+      "Owl",
+      "Dove",
+      "Crow",
+      "Eagle"
+    ],
+    "correctIndex": 1,
+    "explanation": "The dove is a traditional symbol of peace."
+  },
+  {
+    "id": "Q256",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "How many grams are in one kilogram?",
+    "options": [
+      "500",
+      "100",
+      "10000",
+      "1000"
+    ],
+    "correctIndex": 3,
+    "explanation": "One kilogram equals 1,000 grams."
+  },
+  {
+    "id": "Q257",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "What is the tallest land animal?",
+    "options": [
+      "Camel",
+      "Giraffe",
+      "Elephant",
+      "Horse"
+    ],
+    "correctIndex": 1,
+    "explanation": "Giraffes are the tallest land animals."
+  },
+  {
+    "id": "Q258",
+    "category": "General Knowledge",
+    "difficulty": "Medium",
+    "question": "Which language has the most native speakers in the world?",
+    "options": [
+      "Hindi",
+      "Spanish",
+      "Mandarin Chinese",
+      "English"
+    ],
+    "correctIndex": 2,
+    "explanation": "Mandarin Chinese has the most native speakers of any language."
+  },
+  {
+    "id": "Q259",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "What is the only food that never spoils, found in ancient Egyptian tombs?",
+    "options": [
+      "Rice",
+      "Salt",
+      "Honey",
+      "Dried fruit"
+    ],
+    "correctIndex": 2,
+    "explanation": "Honey does not spoil because of its low moisture and natural preservatives."
+  },
+  {
+    "id": "Q260",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "Which planet is the hottest in the solar system?",
+    "options": [
+      "Mars",
+      "Jupiter",
+      "Mercury",
+      "Venus"
+    ],
+    "correctIndex": 3,
+    "explanation": "Venus is hottest due to its thick carbon dioxide atmosphere trapping heat."
+  },
+  {
+    "id": "Q261",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "How many hearts does an octopus have?",
+    "options": [
+      "1",
+      "2",
+      "4",
+      "3"
+    ],
+    "correctIndex": 3,
+    "explanation": "An octopus has three hearts."
+  },
+  {
+    "id": "Q262",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "What is the smallest prime number?",
+    "options": [
+      "1",
+      "2",
+      "0",
+      "3"
+    ],
+    "correctIndex": 1,
+    "explanation": "Two is the smallest prime number and the only even prime."
+  },
+  {
+    "id": "Q263",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "Which animal can sleep for up to three years?",
+    "options": [
+      "Snail",
+      "Bear",
+      "Bat",
+      "Frog"
+    ],
+    "correctIndex": 0,
+    "explanation": "Some snails can hibernate for up to three years in extreme conditions."
+  },
+  {
+    "id": "Q264",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "What is the largest organ of the human body?",
+    "options": [
+      "Brain",
+      "Heart",
+      "Liver",
+      "Skin"
+    ],
+    "correctIndex": 3,
+    "explanation": "The skin is the body's largest organ."
+  },
+  {
+    "id": "Q265",
+    "category": "General Knowledge",
+    "difficulty": "Hard",
+    "question": "Which country is home to the world's oldest university, founded in 859 AD?",
+    "options": [
+      "Italy",
+      "Egypt",
+      "Greece",
+      "Morocco"
+    ],
+    "correctIndex": 3,
+    "explanation": "The University of al-Qarawiyyin in Fez, Morocco, founded in 859, is the oldest existing university."
+  },
+  {
+    "id": "Q266",
+    "category": "General Knowledge",
+    "difficulty": "Expert",
+    "question": "What is the only letter that does not appear in any US state name?",
+    "options": [
+      "X",
+      "Z",
+      "J",
+      "Q"
+    ],
+    "correctIndex": 3,
+    "explanation": "Q is the only letter not found in any US state name."
+  },
+  {
+    "id": "Q267",
+    "category": "General Knowledge",
+    "difficulty": "Expert",
+    "question": "Which country has the most pyramids in the world?",
+    "options": [
+      "Egypt",
+      "Mexico",
+      "Peru",
+      "Sudan"
+    ],
+    "correctIndex": 3,
+    "explanation": "Sudan has more pyramids than Egypt, built by the ancient Nubian kingdoms."
+  },
+  {
+    "id": "Q268",
+    "category": "General Knowledge",
+    "difficulty": "Expert",
+    "question": "How many bones are in the adult human body?",
+    "options": [
+      "226",
+      "206",
+      "186",
+      "256"
+    ],
+    "correctIndex": 1,
+    "explanation": "An adult human has 206 bones."
+  },
+  {
+    "id": "Q269",
+    "category": "General Knowledge",
+    "difficulty": "Expert",
+    "question": "What is the fastest land animal?",
+    "options": [
+      "Lion",
+      "Horse",
+      "Gazelle",
+      "Cheetah"
+    ],
+    "correctIndex": 3,
+    "explanation": "The cheetah can reach about 60-70 km per hour in short bursts."
+  },
+  {
+    "id": "Q270",
+    "category": "General Knowledge",
+    "difficulty": "Expert",
+    "question": "Which element is the most abundant in the universe?",
+    "options": [
+      "Oxygen",
+      "Carbon",
+      "Hydrogen",
+      "Helium"
+    ],
+    "correctIndex": 2,
+    "explanation": "Hydrogen makes up about 75 percent of normal matter in the universe."
+  },
+  {
+    "id": "Q271",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "What comes next in the sequence: 2, 4, 6, 8, ?",
+    "options": [
+      "10",
+      "11",
+      "9",
+      "12"
+    ],
+    "correctIndex": 0,
+    "explanation": "The sequence increases by 2 each time, so 8 + 2 = 10."
+  },
+  {
+    "id": "Q272",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "If you have 3 apples and you buy 4 more, how many apples do you have?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "5"
+    ],
+    "correctIndex": 1,
+    "explanation": "3 + 4 = 7."
+  },
+  {
+    "id": "Q273",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "What is 15 divided by 3?",
+    "options": [
+      "4",
+      "6",
+      "3",
+      "5"
+    ],
+    "correctIndex": 3,
+    "explanation": "15 / 3 = 5."
+  },
+  {
+    "id": "Q274",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "Which number is odd: 12, 18, 21, 24?",
+    "options": [
+      "24",
+      "12",
+      "21",
+      "18"
+    ],
+    "correctIndex": 2,
+    "explanation": "21 is odd; the others are even."
+  },
+  {
+    "id": "Q275",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "A book costs 10 dollars and a pen costs 2 dollars. How much do they cost together?",
+    "options": [
+      "11 dollars",
+      "10 dollars",
+      "20 dollars",
+      "12 dollars"
+    ],
+    "correctIndex": 3,
+    "explanation": "10 + 2 = 12 dollars."
+  },
+  {
+    "id": "Q276",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "What is the next letter after C in the alphabet?",
+    "options": [
+      "B",
+      "E",
+      "A",
+      "D"
+    ],
+    "correctIndex": 3,
+    "explanation": "D follows C in the alphabet."
+  },
+  {
+    "id": "Q277",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "If today is Monday, what day is tomorrow?",
+    "options": [
+      "Saturday",
+      "Tuesday",
+      "Sunday",
+      "Wednesday"
+    ],
+    "correctIndex": 1,
+    "explanation": "Tuesday follows Monday."
+  },
+  {
+    "id": "Q278",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "How many sides does a square have?",
+    "options": [
+      "5",
+      "4",
+      "3",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanation": "A square has four equal sides."
+  },
+  {
+    "id": "Q279",
+    "category": "Brain & Logic",
+    "difficulty": "Easy",
+    "question": "What is half of 20?",
+    "options": [
+      "5",
+      "15",
+      "8",
+      "10"
+    ],
+    "correctIndex": 3,
+    "explanation": "20 / 2 = 10."
+  },
+  {
+    "id": "Q280",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "What comes next: 1, 1, 2, 3, 5, 8, ?",
+    "options": [
+      "12",
+      "11",
+      "15",
+      "13"
+    ],
+    "correctIndex": 3,
+    "explanation": "This is the Fibonacci sequence, where each number is the sum of the previous two: 5 + 8 = 13."
+  },
+  {
+    "id": "Q281",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "If 5 machines make 5 items in 5 minutes, how long would 100 machines take to make 100 items?",
+    "options": [
+      "100 minutes",
+      "20 minutes",
+      "1 minute",
+      "5 minutes"
+    ],
+    "correctIndex": 3,
+    "explanation": "Each machine makes one item in 5 minutes, so 100 machines still take 5 minutes."
+  },
+  {
+    "id": "Q282",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "A farmer has 17 sheep. All but 9 run away. How many are left?",
+    "options": [
+      "8",
+      "17",
+      "9",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "All but 9 run away means 9 remain."
+  },
+  {
+    "id": "Q283",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "What is 7 x 8?",
+    "options": [
+      "48",
+      "64",
+      "56",
+      "54"
+    ],
+    "correctIndex": 2,
+    "explanation": "7 x 8 = 56."
+  },
+  {
+    "id": "Q284",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "If a train travels 60 km in 1 hour, how far does it travel in 3 hours at the same speed?",
+    "options": [
+      "120 km",
+      "200 km",
+      "150 km",
+      "180 km"
+    ],
+    "correctIndex": 3,
+    "explanation": "60 x 3 = 180 km."
+  },
+  {
+    "id": "Q285",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "Which number completes the series: 3, 6, 12, 24, ?",
+    "options": [
+      "48",
+      "30",
+      "42",
+      "36"
+    ],
+    "correctIndex": 0,
+    "explanation": "Each number doubles: 24 x 2 = 48."
+  },
+  {
+    "id": "Q286",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "Sara is taller than Tom. Tom is taller than Ana. Who is shortest?",
+    "options": [
+      "Ana",
+      "Sara",
+      "Tom",
+      "Cannot tell"
+    ],
+    "correctIndex": 0,
+    "explanation": "Sara > Tom > Ana, so Ana is shortest."
+  },
+  {
+    "id": "Q287",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "What is the missing number: 10, 20, 30, ?, 50?",
+    "options": [
+      "35",
+      "25",
+      "45",
+      "40"
+    ],
+    "correctIndex": 3,
+    "explanation": "The numbers increase by 10, so the missing number is 40."
+  },
+  {
+    "id": "Q288",
+    "category": "Brain & Logic",
+    "difficulty": "Medium",
+    "question": "What is 100 divided by 4, plus 5?",
+    "options": [
+      "25",
+      "30",
+      "35",
+      "20"
+    ],
+    "correctIndex": 1,
+    "explanation": "100 / 4 = 25, and 25 + 5 = 30."
+  },
+  {
+    "id": "Q289",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "What is the next number in the series: 2, 3, 5, 9, 17, ?",
+    "options": [
+      "30",
+      "33",
+      "35",
+      "31"
+    ],
+    "correctIndex": 1,
+    "explanation": "Each term is double the previous minus 1: 17 x 2 - 1 = 33."
+  },
+  {
+    "id": "Q290",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "A man has to cross a river with a fox, a chicken, and grain, taking one at a time. Which must he never leave alone together first?",
+    "options": [
+      "Fox and grain",
+      "Fox and chicken",
+      "All are safe",
+      "Chicken and grain"
+    ],
+    "correctIndex": 1,
+    "explanation": "The fox would eat the chicken if left alone, so they cannot be left together."
+  },
+  {
+    "id": "Q291",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "A square has a perimeter of 20 cm. What is the length of one side?",
+    "options": [
+      "5 cm",
+      "10 cm",
+      "4 cm",
+      "20 cm"
+    ],
+    "correctIndex": 0,
+    "explanation": "Perimeter divided by 4 sides: 20 / 4 = 5 cm."
+  },
+  {
+    "id": "Q292",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "What number is both a square number and a cube number below 100, other than 1?",
+    "options": [
+      "81",
+      "16",
+      "64",
+      "36"
+    ],
+    "correctIndex": 2,
+    "explanation": "64 is 8 squared and 4 cubed."
+  },
+  {
+    "id": "Q293",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "How many months have at least 30 days?",
+    "options": [
+      "11",
+      "10",
+      "9",
+      "12"
+    ],
+    "correctIndex": 0,
+    "explanation": "Eleven months have 30 or 31 days; only February has fewer."
+  },
+  {
+    "id": "Q294",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "If a clock shows 3:15, what is the angle between the hands closest to?",
+    "options": [
+      "7.5 degrees",
+      "15 degrees",
+      "0 degrees",
+      "90 degrees"
+    ],
+    "correctIndex": 0,
+    "explanation": "At 3:15 the minute hand is at 12 and the hour hand has moved a quarter past 3, giving about 7.5 degrees."
+  },
+  {
+    "id": "Q295",
+    "category": "Brain & Logic",
+    "difficulty": "Hard",
+    "question": "What is the sum of the numbers 1 to 10?",
+    "options": [
+      "55",
+      "60",
+      "50",
+      "45"
+    ],
+    "correctIndex": 0,
+    "explanation": "1+2+...+10 = 55."
+  },
+  {
+    "id": "Q296",
+    "category": "Brain & Logic",
+    "difficulty": "Expert",
+    "question": "What is the next prime number after 29?",
+    "options": [
+      "30",
+      "33",
+      "37",
+      "31"
+    ],
+    "correctIndex": 3,
+    "explanation": "31 is prime; 30 is even and 33 is divisible by 3."
+  },
+  {
+    "id": "Q297",
+    "category": "Brain & Logic",
+    "difficulty": "Expert",
+    "question": "If x + y = 10 and x - y = 4, what is x?",
+    "options": [
+      "5",
+      "8",
+      "6",
+      "7"
+    ],
+    "correctIndex": 3,
+    "explanation": "Adding the equations gives 2x = 14, so x = 7."
+  },
+  {
+    "id": "Q298",
+    "category": "Brain & Logic",
+    "difficulty": "Expert",
+    "question": "How many different ways can you arrange the letters A, B, and C?",
+    "options": [
+      "9",
+      "6",
+      "3",
+      "12"
+    ],
+    "correctIndex": 1,
+    "explanation": "3! = 3 x 2 x 1 = 6 arrangements."
+  },
+  {
+    "id": "Q299",
+    "category": "Brain & Logic",
+    "difficulty": "Expert",
+    "question": "What is the 10th number in the sequence of square numbers starting 1, 4, 9?",
+    "options": [
+      "121",
+      "81",
+      "64",
+      "100"
+    ],
+    "correctIndex": 3,
+    "explanation": "The 10th square number is 10 squared = 100."
+  },
+  {
+    "id": "Q300",
+    "category": "Brain & Logic",
+    "difficulty": "Expert",
+    "question": "A bag has 3 red balls and 2 blue balls. What is the chance of picking a red ball first?",
+    "options": [
+      "1 in 2",
+      "3 in 4",
+      "3 in 5",
+      "2 in 5"
+    ],
+    "correctIndex": 2,
+    "explanation": "There are 3 red balls out of 5 total, so the chance is 3 in 5."
+  }
+]
