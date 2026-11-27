@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// FX Quiz Legends — Firestore security rules, v0.2.0 (online version).
+// Ownership is by Firebase Auth uid, stored as `uid` on each users doc.
+// The FX UID is the document id of users/{fxUid}; it is public (players
+// look each other up by it), so users docs carry no email or secrets.
+// NOTE: room state updates are host-only; players join via their own
+// answers subcollection docs. Server-authoritative scoring (Cloud
+// Functions) is a later pass — these rules are the first line, not the
+// whole enforcement.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ---- Profiles -----------------------------------------------------
+    match /users/{fxUid} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.fxUid == fxUid;
+      allow update, delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- Friends + friend requests (under the owner's profile) ---------
+    match /users/{fxUid}/{subcollection}/{docId} {
+      allow read, write: if signedIn()
+        && subcollection in ['friends', 'friendRequests']
+        && get(/databases/$(database)/documents/users/$(fxUid)).data.uid
+             == request.auth.uid;
+      // Anyone signed in may SEND a friend request to a profile:
+      allow create: if signedIn()
+        && subcollection == 'friendRequests'
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toFxUid == fxUid;
+    }
+
+    // ---- Rooms ----------------------------------------------------------
+    match /rooms/{roomCode} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.hostUid == request.auth.uid;
+      allow update, delete: if signedIn()
+        && resource.data.hostUid == request.auth.uid;
+    }
+
+    // ---- Answers inside a room: each player writes only their own -----
+    match /rooms/{roomCode}/answers/{answerId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && answerId.matches('^' + request.auth.uid + '_.*')
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn()
+        && resource.data.uid == request.auth.uid;
+    }
+  }
+}

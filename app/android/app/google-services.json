@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "437227166502",
+    "project_id": "fx-quiz-legends",
+    "storage_bucket": "fx-quiz-legends.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:437227166502:android:77f7ea447cc430004affe7",
+        "android_client_info": {
+          "package_name": "com.fxquiz.legends.fx_quiz_legends"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOnHSp-_8yBRJN7y6UNWRCavMxjerdltY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
+import 'package:fx_quiz_legends/core/services/rewarded_ad_service.dart';
 
 /// Provided via override in main.dart after AppState.load().
 final appStateProvider =
@@ -286,6 +287,18 @@ class AppState extends ChangeNotifier {
     profile.ownedItems.add(item.id);
     await _save();
     return null;
+  }
+
+  /// Rewarded ad payout: +20 coins. Granted ONLY from the AdMob SDK's
+  /// verified reward callback (see RewardedAdService) — never on ad
+  /// show, dismiss, or tap.
+  Future<void> grantRewardedAdCoins() async {
+    _appendLedger(
+      source: 'Rewarded ad',
+      xpDelta: 0,
+      coinsDelta: RewardedAdService.rewardCoins,
+    );
+    await _save();
   }
 
   Future<void> equipItem(ShopItem item) async {

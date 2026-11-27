@@ -10,8 +10,10 @@ import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
 import 'package:fx_quiz_legends/core/models/question.dart';
 import 'package:fx_quiz_legends/core/services/question_repository.dart';
+import 'package:fx_quiz_legends/core/services/sound_service.dart';
 import 'package:fx_quiz_legends/core/services/tournament_session.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 import 'package:fx_quiz_legends/features/play/results_screen.dart';
 import 'package:fx_quiz_legends/theme/theme.dart';
@@ -135,6 +137,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         return;
       }
       setState(() => _secondsLeft -= 1);
+      if (_secondsLeft <= 3 && _secondsLeft > 0) {
+        unawaited(SoundService.instance.playTick());
+      }
       if (_secondsLeft <= 0) {
         t.cancel();
         _answer(-1);
@@ -186,6 +191,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         _missed.add(_q.id);
       }
     });
+    unawaited(correct
+        ? SoundService.instance.playCorrect()
+        : SoundService.instance.playWrong());
     _log.add(AnswerLog(
       question: _q,
       selectedIndex: selectedIndex,
@@ -278,6 +286,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               : 'You were eliminated in the $playedRound.';
     }
     if (!mounted) return;
+    unawaited(won
+        ? SoundService.instance.playWin()
+        : SoundService.instance.playLose());
     final result = GameResult(
       mode: _cfg.mode,
       category: _cfg.category,
@@ -474,16 +485,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   }
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: bg ?? FxTheme.surface,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 16, horizontal: 16),
-                        alignment: Alignment.centerLeft,
+                    child: AnswerFeedback(
+                      state: !_answered
+                          ? null
+                          : i == _q.correctIndex
+                              ? true
+                              : i == _selected
+                                  ? false
+                                  : null,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: bg ?? FxTheme.surface,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 16),
+                          alignment: Alignment.centerLeft,
+                        ),
+                        onPressed: _answered ? null : () => _answer(i),
+                        child:
+                            Text(text, style: const TextStyle(fontSize: 16)),
                       ),
-                      onPressed: _answered ? null : () => _answer(i),
-                      child: Text(text, style: const TextStyle(fontSize: 16)),
                     ),
                   );
                 }),

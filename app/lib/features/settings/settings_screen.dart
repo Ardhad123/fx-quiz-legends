@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:fx_quiz_legends/core/services/sound_service.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
 /// Settings: notifications, accessibility (text scale, reduced motion),
@@ -50,6 +52,7 @@ class SettingsScreen extends ConsumerWidget {
               value: s.sound,
               onChanged: (v) async {
                 s.sound = v;
+                SoundService.syncFromSettings(v);
                 await state.save();
               },
             ),
@@ -76,6 +79,7 @@ class SettingsScreen extends ConsumerWidget {
               value: s.reducedMotion,
               onChanged: (v) async {
                 s.reducedMotion = v;
+                FxMotion.syncFromSettings(v);
                 await state.save();
               },
             ),

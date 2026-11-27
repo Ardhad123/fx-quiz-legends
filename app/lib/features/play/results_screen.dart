@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:fx_quiz_legends/core/game/game_config.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 import 'package:fx_quiz_legends/features/play/game_screen.dart';
 
@@ -88,9 +89,11 @@ class ResultsScreen extends ConsumerWidget {
                             style: TextStyle(color: Colors.amber)),
                       ),
                     const SizedBox(height: 12),
-                    Text('${result.score}',
-                        style: const TextStyle(
-                            fontSize: 44, fontWeight: FontWeight.bold)),
+                    CountUp(
+                      value: result.score,
+                      style: const TextStyle(
+                          fontSize: 44, fontWeight: FontWeight.bold),
+                    ),
                     Text('${result.mode.label} · ${result.category}'),
                     const SizedBox(height: 12),
                     Row(
