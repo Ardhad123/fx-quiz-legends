@@ -55,6 +55,10 @@
              instant launch crash (27 Nov 2026) — the no-ads bisect
              build opened fine, and this is the only new pre-Flutter
              native init left once MobileAdsInitProvider is removed.
+             NOTE: the registered name is androidx.work.
+             WorkManagerInitializer (the public class) — NOT
+             androidx.work.impl.WorkManagerInitializer; the impl name
+             matches nothing and the removal silently does nothing.
              WorkManager is not used by the app itself; ads are
              initialised from Dart only, after the first frame. -->
         <provider
@@ -63,7 +67,7 @@
             android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="androidx.work.impl.WorkManagerInitializer"
+                android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
