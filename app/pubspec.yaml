@@ -1,7 +1,7 @@
 name: fx_quiz_legends
 description: "FX Quiz - Legends: premium cross-platform multiplayer quiz and learning game. Flutter + Firebase. Android, iOS, Windows, macOS, Linux."
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.5.0

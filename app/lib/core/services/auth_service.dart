@@ -48,11 +48,6 @@ class AuthSession {
 class AuthService with WidgetsBindingObserver {
   AuthService() {
     try {
-      _firebaseAvailable = Firebase.apps.isNotEmpty;
-    } catch (_) {
-      _firebaseAvailable = false;
-    }
-    try {
       WidgetsBinding.instance.addObserver(this);
     } catch (_) {
       // No binding yet (e.g. plain unit test) — presence on resume
@@ -60,12 +55,24 @@ class AuthService with WidgetsBindingObserver {
     }
   }
 
-  bool _firebaseAvailable = false;
-
   /// True once `Firebase.initializeApp` has run (see main.dart).
   /// False on unsupported platforms (Linux/macOS/Windows/iOS until
   /// configured) — the app then stays local-only.
-  bool get isFirebaseAvailable => _firebaseAvailable;
+  ///
+  /// Read live on every access, never cached: `Firebase.apps` is
+  /// empty until the first `initializeApp` call populates it (the
+  /// native provider's app only appears after that call), and main()
+  /// constructs this service (inside AppState.load) before
+  /// initialising Firebase — caching the value in the constructor
+  /// froze it to false forever, which silently disabled Google
+  /// sign-in, session restore and presence.
+  bool get isFirebaseAvailable {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// The FX UID whose presence this service is currently tracking,
   /// set on sign-in / session restore, cleared on sign-out.
@@ -79,7 +86,7 @@ class AuthService with WidgetsBindingObserver {
   /// True when a Firebase user is signed in. Guarded: false when
   /// Firebase is unavailable instead of throwing.
   bool get isSignedIn {
-    if (!_firebaseAvailable) return false;
+    if (!isFirebaseAvailable) return false;
     try {
       return _auth.currentUser != null;
     } catch (_) {
@@ -88,7 +95,7 @@ class AuthService with WidgetsBindingObserver {
   }
 
   String? get firebaseUid {
-    if (!_firebaseAvailable) return null;
+    if (!isFirebaseAvailable) return null;
     try {
       return _auth.currentUser?.uid;
     } catch (_) {
@@ -98,7 +105,7 @@ class AuthService with WidgetsBindingObserver {
 
   /// Display name from the signed-in Firebase/Google account, if any.
   String? get googleDisplayName {
-    if (!_firebaseAvailable) return null;
+    if (!isFirebaseAvailable) return null;
     try {
       return _auth.currentUser?.displayName;
     } catch (_) {
@@ -108,7 +115,7 @@ class AuthService with WidgetsBindingObserver {
 
   /// Photo URL from the signed-in Firebase/Google account, if any.
   String? get googlePhotoUrl {
-    if (!_firebaseAvailable) return null;
+    if (!isFirebaseAvailable) return null;
     try {
       return _auth.currentUser?.photoURL;
     } catch (_) {
@@ -122,7 +129,7 @@ class AuthService with WidgetsBindingObserver {
   Future<AuthSession?> restoreSession({
     required String localFxUid,
   }) async {
-    if (!_firebaseAvailable) return null;
+    if (!isFirebaseAvailable) return null;
     try {
       final user = _auth.currentUser;
       if (user == null) return null;
@@ -179,7 +186,7 @@ class AuthService with WidgetsBindingObserver {
   Future<AuthSession?> signInWithGoogle({
     required Profile localProfile,
   }) async {
-    if (!_firebaseAvailable) {
+    if (!isFirebaseAvailable) {
       throw StateError(
         'Firebase is not available on this platform — the app is '
         'running local-only.',
@@ -334,7 +341,7 @@ class AuthService with WidgetsBindingObserver {
     }
     _trackedFxUid = null;
     try {
-      if (_firebaseAvailable) await _auth.signOut();
+      if (isFirebaseAvailable) await _auth.signOut();
     } catch (_) {
       // Local-only fallback: the Firebase session may already be gone.
     }
@@ -348,7 +355,7 @@ class AuthService with WidgetsBindingObserver {
   /// Presence heartbeat: online + lastSeen now. Best effort —
   /// swallows all errors (offline = local-only).
   Future<void> markOnline(String fxUid) async {
-    if (!_firebaseAvailable) return;
+    if (!isFirebaseAvailable) return;
     try {
       await _firestore.collection('users').doc(fxUid).update({
         'online': true,
@@ -361,7 +368,7 @@ class AuthService with WidgetsBindingObserver {
 
   /// Presence: mark offline. Best effort, swallows all errors.
   Future<void> markOffline(String fxUid) async {
-    if (!_firebaseAvailable) return;
+    if (!isFirebaseAvailable) return;
     try {
       await _firestore.collection('users').doc(fxUid).update({
         'online': false,

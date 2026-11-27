@@ -11,20 +11,112 @@ import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/firebase_options.dart';
 
+/// True once the first frame has been built. Startup-error handling
+/// (below) only replaces the app with the fallback screen while this
+/// is false — after startup, framework errors are just logged, as
+/// normal, so a stray later error never wipes the running app.
+bool _startupDone = false;
+
+/// Minimal startup-failure screen: a plain MaterialApp with no
+/// providers, assets or plugins, so it cannot fail the same way the
+/// main app did. Without this, an error during startup leaves a
+/// black screen (or the OS closes the app) with no message at all —
+/// which is exactly what an instant crash on launch looks like.
+class _StartupFallbackApp extends StatelessWidget {
+  const _StartupFallbackApp(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'FX Quiz - Legends',
+      home: Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'FX Quiz - Legends',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'The app could not start. Please close it and try '
+                  'again. If it keeps happening, reinstall the app.',
+                  style: TextStyle(color: Colors.white70),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  message,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void _showStartupFallback(String message) {
+  try {
+    runApp(_StartupFallbackApp(message));
+  } catch (_) {
+    // Nothing more can be done — the engine shows a blank screen.
+  }
+}
+
+/// Reports an error that happened during startup: shows the fallback
+/// screen. After startup, just logs it (the app keeps running).
+void _reportStartupError(Object error) {
+  if (_startupDone) {
+    debugPrint('FX Quiz uncaught error after startup: $error');
+    return;
+  }
+  _showStartupFallback(error.toString());
+}
+
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // Local-first: profile + ledger load from SharedPreferences.
-  final appState = await AppState.load();
-  // Firebase initialisation (online version): only on platforms with
-  // configured options — Android, iOS (once registered) and Web.
-  // Linux/Windows/macOS have no Firebase options in
-  // firebase_options.dart (and firebase_core has no Linux support), so
-  // init is skipped there and the app stays local-only. Any failure
-  // leaves the local profile working — it must never crash startup.
+  // Any uncaught error during startup (for example a plugin failing
+  // while initialising) is routed here instead of killing the isolate
+  // with no UI: the user sees what happened instead of an instant
+  // close. Native crashes (a plugin crashing in native code) still
+  // bypass this — see the deferred inits in _boot() and app.dart,
+  // which keep native plugin initialisation out of the launch path.
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      _reportStartupError(details.exception);
+    };
+    await _boot();
+  }, (error, stack) {
+    _reportStartupError(error);
+  });
+}
+
+Future<void> _boot() async {
+  // Firebase FIRST, before AppState.load(): AuthService is
+  // constructed inside load(), and `Firebase.apps` is empty until
+  // the first initializeApp call — initialising here lets session
+  // restore actually see the signed-in user.
   await _initFirebase();
+
+  final appState = await AppState.load();
   SoundService.syncFromSettings(appState.profile.settings.sound);
   FxMotion.syncFromSettings(appState.profile.settings.reducedMotion);
-  unawaited(SoundService.instance.preload());
+
   runApp(
     ProviderScope(
       overrides: [
@@ -33,6 +125,14 @@ Future<void> main() async {
       child: const FxQuizLegendsApp(),
     ),
   );
+
+  // Sound preload only AFTER the first frame is scheduled: the
+  // audioplayers native player is created here, and it must never
+  // race engine/app startup.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _startupDone = true;
+    unawaited(SoundService.instance.preload());
+  });
 }
 
 /// Attempts Firebase init on supported platforms only. Returns true
@@ -53,6 +153,13 @@ Future<bool> _initFirebase() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     return true;
+  } on FirebaseException catch (e) {
+    // 'duplicate-app': the native provider (google-services.json /
+    // GoogleService-Info.plist) already configured the default app
+    // with the same options — that is success, not a failure.
+    if (e.code == 'duplicate-app') return true;
+    debugPrint('Firebase init failed (${e.code}) — running local-only.');
+    return false;
   } catch (e) {
     // Includes UnsupportedError from firebase_options.dart when a
     // platform is not configured yet (e.g. iOS before registration).
