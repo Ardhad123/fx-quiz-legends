@@ -1,58 +1,21 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:fx_quiz_legends/core/services/app_open_ad_service.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/router/router.dart';
 import 'package:fx_quiz_legends/theme/theme.dart';
 
-/// Root widget. Applies the user's text-scale setting app-wide, and
-/// shows an AdMob App Open ad when the app returns to the foreground
-/// (see AppOpenAdService — ads never block play and are skipped when
-/// unavailable).
-class FxQuizLegendsApp extends ConsumerStatefulWidget {
+/// Root widget. Applies the user's text-scale setting app-wide.
+///
+/// NOTE (crash bisect, 27 Nov 2026): the AdMob App Open ad that used to
+/// show on resume was removed with google_mobile_ads entirely — the ads
+/// SDK is the prime suspect for the v0.3.0 instant launch crash. See
+/// ADMOB.md for the IDs and how to restore ads if the bisect clears them.
+class FxQuizLegendsApp extends ConsumerWidget {
   const FxQuizLegendsApp({super.key});
 
   @override
-  ConsumerState<FxQuizLegendsApp> createState() => _FxQuizLegendsAppState();
-}
-
-class _FxQuizLegendsAppState extends ConsumerState<FxQuizLegendsApp> {
-  final AppOpenAdService _ads = AppOpenAdService();
-  late final AppLifecycleListener _lifecycleListener;
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycleListener = AppLifecycleListener(
-      onResume: _ads.showIfAvailable,
-    );
-    // Ads initialise only after the first frame is on screen (plus a
-    // short settle delay): the Mobile Ads SDK's native initialisation
-    // must never run during app launch — on some devices it crashes
-    // the process before the first frame, which looks like an instant
-    // crash on launch. Ads are non-essential; if init fails, the app
-    // simply plays without ads.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        Future.delayed(
-          const Duration(seconds: 2),
-          _ads.initialize,
-        ),
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _lifecycleListener.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appStateProvider);
     final textScale = state.profile.settings.textScale;
     return MaterialApp.router(

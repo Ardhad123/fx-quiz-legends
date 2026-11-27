@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
 import 'package:fx_quiz_legends/core/services/auth_service.dart';
-import 'package:fx_quiz_legends/core/services/rewarded_ad_service.dart';
 
 /// Provided via override in main.dart after AppState.load().
 final appStateProvider =
@@ -311,14 +310,15 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  /// Rewarded ad payout: +20 coins. Granted ONLY from the AdMob SDK's
-  /// verified reward callback (see RewardedAdService) — never on ad
-  /// show, dismiss, or tap.
+  /// Rewarded ad payout: +20 coins. Retained while ads are removed
+  /// for the launch-crash bisect (27 Nov 2026, see ADMOB.md) so the
+  /// ledger API is intact when ads are restored; nothing calls it
+  /// while google_mobile_ads is out of the build.
   Future<void> grantRewardedAdCoins() async {
     _appendLedger(
       source: 'Rewarded ad',
       xpDelta: 0,
-      coinsDelta: RewardedAdService.rewardCoins,
+      coinsDelta: 20,
     );
     await _save();
   }

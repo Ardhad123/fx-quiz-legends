@@ -29,16 +29,6 @@ dependencies:
   # Google Sign-In (v0.2.0 online version) + sound effects
   google_sign_in: ^7.1.0
   audioplayers: ^6.4.0
-  # Ads (AdMob) — App Open ads, see ADMOB.md for the account IDs.
-  # 8.0.0 is the FIRST version that fixes both CI failures (verified from
-  # the published package, not the changelog summary):
-  #  - iOS: ships ios/google_mobile_ads/Package.swift (SPM support, PR 1395),
-  #    so it no longer conflicts with webview_flutter_wkwebview (SPM).
-  #    6.0.0 has NO Package.swift and 7.0.0 neither — 6.x does not fix this.
-  #  - Android: android/build.gradle no longer uses `configurations.all`
-  #    (removed in Gradle 9); 6.0.0 still has it at line 58.
-  # Min Flutter 3.38.1 / Dart 3.10.0 — CI pins Flutter 3.50.1, so OK.
-  google_mobile_ads: ^8.0.0
   # Local DB / persistence (local-first build uses SharedPreferences)
   drift: ^2.20.0
   sqlite3_flutter_libs: ^0.5.24

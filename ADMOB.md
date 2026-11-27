@@ -1,5 +1,15 @@
 # AdMob — FX Quiz Legends
 
+> **BISECT — ads temporarily removed (27 Nov 2026):** `google_mobile_ads`
+> was fully removed from the app (pubspec, AndroidManifest
+> `APPLICATION_ID` meta-data, `AppOpenAdService`,
+> `RewardedAdService`, the Shop "Watch an ad" button) as the first
+> bisect variant for the v0.3.0 instant launch crash — the ads SDK is
+> the prime suspect (v0.1.0 without ads worked on the phone; the
+> MobileAdsInitProvider removal did not fix the crash). If this build
+> launches cleanly, ads were the cause; restore by reverting that
+> commit — the IDs below are unchanged and still valid.
+
 IDs supplied by the user 2026-11-27 (AdMob account):
 
 - **App ID:** `ca-app-pub-4252845026531841~1254616072`
