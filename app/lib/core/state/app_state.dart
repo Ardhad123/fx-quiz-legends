@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
+import 'package:fx_quiz_legends/core/services/auth_service.dart';
 import 'package:fx_quiz_legends/core/services/rewarded_ad_service.dart';
 
 /// Provided via override in main.dart after AppState.load().
@@ -17,7 +18,7 @@ final appStateProvider =
 /// settings. Persisted as one JSON blob in SharedPreferences.
 /// ChangeNotifier + Riverpod ChangeNotifierProvider (see main.dart).
 class AppState extends ChangeNotifier {
-  AppState._(this._prefs, this.profile);
+  AppState._(this._prefs, this.profile) : authService = AuthService();
 
   static const String _profileKey = 'fx_profile_v1';
   static const String _onboardedKey = 'fx_onboarded_v1';
@@ -25,6 +26,25 @@ class AppState extends ChangeNotifier {
   final SharedPreferences _prefs;
   Profile profile;
   bool loaded = true;
+
+  /// Google sign-in / Firebase Auth. Local behaviour is unchanged when
+  /// signed out or offline: every Firestore call inside AuthService is
+  /// guarded, so failures leave the local profile working.
+  final AuthService authService;
+
+  /// True when a Firebase user is signed in (persists across restarts).
+  bool get isSignedIn => authService.isSignedIn;
+
+  /// Firebase Auth uid of the signed-in user, or null when signed out.
+  String? get firebaseUid => authService.firebaseUid;
+
+  /// True when Firebase was initialised (Android/iOS/Web). False on
+  /// unsupported platforms — the app is local-only there.
+  bool get firebaseAvailable => authService.isFirebaseAvailable;
+
+  /// Google account display name / photo, when signed in.
+  String? get googleDisplayName => authService.googleDisplayName;
+  String? get googlePhotoUrl => authService.googlePhotoUrl;
 
   static Future<AppState> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -34,6 +54,7 @@ class AppState extends ChangeNotifier {
       profile = Profile.fresh(displayName: 'Player');
       final state = AppState._(prefs, profile);
       await state._save();
+      await state._restoreAuthSession();
       return state;
     }
     try {
@@ -59,6 +80,7 @@ class AppState extends ChangeNotifier {
       );
       await state._save();
     }
+    await state._restoreAuthSession();
     return state;
   }
 
@@ -319,6 +341,98 @@ class AppState extends ChangeNotifier {
     if (clean.isEmpty) return;
     profile.displayName = clean.length > 20 ? clean.substring(0, 20) : clean;
     await _save();
+  }
+
+  // ---- Google sign-in (online) ---------------------------------------
+  /// Best-effort restore of a previous Firebase session after startup.
+  /// Adopts the claimed FX UID into the local profile when it differs
+  /// (e.g. local storage was reset). Never throws — offline or
+  /// unsigned-in simply means local-only.
+  Future<void> _restoreAuthSession() async {
+    try {
+      final session =
+          await authService.restoreSession(localFxUid: profile.fxUid);
+      if (session == null) return;
+      var changed = false;
+      if (session.fxUid != null && session.fxUid != profile.fxUid) {
+        profile = profile.withFxUid(session.fxUid!);
+        changed = true;
+      }
+      if (profile.displayName == 'Player' &&
+          session.displayName?.trim().isNotEmpty == true) {
+        profile.displayName = session.displayName!.trim().length > 20
+            ? session.displayName!.trim().substring(0, 20)
+            : session.displayName!.trim();
+        changed = true;
+      }
+      if (changed) await _save();
+      notifyListeners();
+    } catch (_) {
+      // Local-only fallback.
+    }
+  }
+
+  /// Interactive Google sign-in. Returns an error string to show the
+  /// user, or null on success (and on user-cancelled sign-in, which is
+  /// not an error). On success the local profile keeps its stats; the
+  /// FX UID is updated only if the local one was already claimed by
+  /// someone else. A Firestore failure leaves the local profile
+  /// untouched and working.
+  Future<String?> signInWithGoogle() async {
+    if (!firebaseAvailable) {
+      return 'Google sign-in is not available on this device — '
+          'playing local-only.';
+    }
+    try {
+      final session = await authService.signInWithGoogle(
+        localProfile: profile,
+      );
+      if (session == null) return null; // User cancelled the picker.
+      var changed = false;
+      if (session.fxUid != null && session.fxUid != profile.fxUid) {
+        profile = profile.withFxUid(session.fxUid!);
+        changed = true;
+      }
+      if (profile.displayName == 'Player' &&
+          session.displayName?.trim().isNotEmpty == true) {
+        profile.displayName = session.displayName!.trim().length > 20
+            ? session.displayName!.trim().substring(0, 20)
+            : session.displayName!.trim();
+        changed = true;
+      }
+      if (changed) await _save();
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return _friendlyAuthError(e);
+    }
+  }
+
+  String _friendlyAuthError(Object e) {
+    final msg = e.toString();
+    if (msg.contains('network') || msg.contains('Network')) {
+      return 'No connection — check your internet and try again.';
+    }
+    if (msg.contains('SHA-1') || msg.contains('ApiException: 10')) {
+      return 'Google sign-in is not set up for this build yet — '
+          'the app SHA-1 still needs registering in Firebase.';
+    }
+    if (msg.contains('cancel')) return 'Sign-in cancelled.';
+    return 'Sign-in failed. Please try again.';
+  }
+
+  /// Signs out of Google + Firebase (marks the user offline first)
+  /// and returns to the local-only profile. Never throws.
+  Future<void> signOut() async {
+    await authService.signOut();
+    notifyListeners();
+  }
+
+  /// Best-effort presence heartbeat for the current FX UID.
+  /// Safe to call anytime; does nothing when signed out or offline.
+  Future<void> refreshPresence() async {
+    if (!isSignedIn) return;
+    await authService.markOnline(profile.fxUid);
   }
 
   // ---- Account ---------------------------------------------------------

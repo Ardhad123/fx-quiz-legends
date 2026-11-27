@@ -90,6 +90,8 @@ class GameConfig {
     this.roomCode,
     this.vsBotName,
     this.passAndPlay = false,
+    this.isOnline = false,
+    this.matchId,
   });
 
   final GameMode mode;
@@ -98,6 +100,18 @@ class GameConfig {
   final String? roomCode;
   final String? vsBotName;
   final bool passAndPlay;
+
+  /// Online private room: true only for a Firestore-synced room
+  /// match. Offline modes must leave this false — every online code
+  /// path in GameScreen/ResultsScreen is gated on it.
+  final bool isOnline;
+
+  /// Online room code (= the Firestore room doc id). Defaults to
+  /// [roomCode] when not given.
+  final String? matchId;
+
+  /// The room code for an online match, if any.
+  String? get onlineRoomCode => matchId ?? roomCode;
 
   int get questionCount => switch (mode) {
         GameMode.endless || GameMode.survival => 30,

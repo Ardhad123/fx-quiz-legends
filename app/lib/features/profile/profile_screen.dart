@@ -8,11 +8,19 @@ import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
 /// Profile + shareable FX ID Card. Every number is real local data.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _signingIn = false;
+  bool _signingOut = false;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
     final p = state.profile;
     final title = shopItemById(p.equippedTitle).name;
@@ -101,6 +109,8 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const SectionHeader(title: 'Account'),
+            _accountCard(context, ref, state),
             const SectionHeader(title: 'Quick links'),
             _link(context, Icons.emoji_events, 'Achievements & missions',
                 '/achievements'),
@@ -135,14 +145,160 @@ class ProfileScreen extends ConsumerWidget {
                 ),
             const SizedBox(height: 16),
             Text(
-              'Member since ${p.createdAt.day}/${p.createdAt.month}/${p.createdAt.year}. '
-              'Local-only account — no server, no cloud save in this build.',
+              state.isSignedIn
+                  ? 'Signed in with Google — your profile is saved online '
+                      'under your FX UID. Friends, rooms and leaderboards '
+                      'use your online profile.'
+                  : 'Member since ${p.createdAt.day}/${p.createdAt.month}/${p.createdAt.year}. '
+                      'Local-only account — no server, no cloud save in this build.',
               style: const TextStyle(color: Colors.grey, fontSize: 12),
               textAlign: TextAlign.center,
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Google account section: signed-in state (name/photo, FX UID,
+  /// Sign out) or a "Sign in with Google" button when signed out.
+  Widget _accountCard(
+      BuildContext context, WidgetRef ref, AppState state) {
+    final signedIn = state.isSignedIn;
+    final photoUrl = state.googlePhotoUrl;
+    final googleName = state.googleDisplayName;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (signedIn) ...[
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundImage:
+                        photoUrl != null ? NetworkImage(photoUrl) : null,
+                    backgroundColor: Colors.red.shade900,
+                    child: photoUrl == null
+                        ? Text(
+                            (googleName ?? state.profile.displayName)
+                                    .isEmpty
+                                ? '?'
+                                : (googleName ?? state.profile.displayName)[0]
+                                    .toUpperCase(),
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          googleName ?? state.profile.displayName,
+                          style: const TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                        const Text(
+                          'Signed in with Google',
+                          style:
+                              TextStyle(color: Colors.green, fontSize: 13),
+                        ),
+                        SelectableText(
+                          state.profile.fxUid,
+                          style: const TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Online friends, rooms and leaderboards are enabled. '
+                'Your FX UID stays the same.',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _signingOut ? null : () => _doSignOut(ref),
+                icon: _signingOut
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.logout),
+                label: const Text('Sign out'),
+              ),
+            ] else if (!state.firebaseAvailable) ...[
+              const Text(
+                'Google sign-in is not available on this platform — '
+                'this build runs local-only. Your FX UID, stats and '
+                'friends stay on this device.',
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+            ] else ...[
+              const Text(
+                'Sign in with Google to enable real friends, rooms and '
+                'online leaderboards. Your FX UID stays the same and '
+                'your local stats carry over.',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                onPressed: _signingIn ? null : () => _doSignIn(ref),
+                icon: _signingIn
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.login),
+                label: const Text('Sign in with Google'),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Note: Google Sign-In in the APK needs the app SHA-1 '
+                'registered in Firebase — until that step is done, '
+                'sign-in may fail on Android.',
+                style: TextStyle(color: Colors.grey, fontSize: 12),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _doSignIn(WidgetRef ref) async {
+    setState(() => _signingIn = true);
+    final error = await ref.read(appStateProvider).signInWithGoogle();
+    if (!mounted) return;
+    setState(() => _signingIn = false);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    } else if (ref.read(appStateProvider).isSignedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Signed in with Google.')),
+      );
+    }
+  }
+
+  Future<void> _doSignOut(WidgetRef ref) async {
+    setState(() => _signingOut = true);
+    await ref.read(appStateProvider).signOut();
+    if (!mounted) return;
+    setState(() => _signingOut = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Signed out. Playing local-only.')),
     );
   }
 

@@ -9,6 +9,8 @@ import 'package:fx_quiz_legends/core/game/game_config.dart';
 import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
 import 'package:fx_quiz_legends/core/models/question.dart';
+import 'package:fx_quiz_legends/core/services/firestore_match_sync_service.dart';
+import 'package:fx_quiz_legends/core/services/match_sync_service.dart';
 import 'package:fx_quiz_legends/core/services/question_repository.dart';
 import 'package:fx_quiz_legends/core/services/sound_service.dart';
 import 'package:fx_quiz_legends/core/services/tournament_session.dart';
@@ -62,6 +64,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   final List<String> _missed = [];
   DateTime? _questionStartedAt;
 
+  // Online room state (only used when _cfg.isOnline is true).
+  final _sync = FirestoreMatchSyncService.instance;
+  StreamSubscription<List<RoomAnswer>>? _answersSub;
+  Map<String, int> _liveScores = {};
+  final Map<String, String> _liveNames = {};
+
   GameConfig get _cfg => widget.config;
   Question get _q => _questions[_index];
   int get _secondsTotal => _cfg.mode.secondsPerQuestion;
@@ -76,7 +84,47 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     try {
       final repo = await QuestionRepository.load();
       List<Question> qs;
-      if (_cfg.mode == GameMode.daily) {
+      if (_cfg.isOnline) {
+        // Online room: play the host's synced question set, in order.
+        final code = _cfg.onlineRoomCode;
+        if (code == null) {
+          throw const RoomException('No room code for this online match.');
+        }
+        final room = await _sync.getRoom(code);
+        if (room == null || room.questionIds.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _loading = false;
+            _loadError = 'This room is no longer available.';
+          });
+          return;
+        }
+        qs = room.questionIds.map(repo.byId).whereType<Question>().toList();
+        if (qs.isEmpty) {
+          if (!mounted) return;
+          setState(() {
+            _loading = false;
+            _loadError = 'The room has no questions to play.';
+          });
+          return;
+        }
+        for (final p in room.players) {
+          _liveNames[p.fxUid] = p.name;
+        }
+        // Live mini-scoreboard from the room's answers stream.
+        _answersSub = _sync.watchAnswers(code).listen((answers) {
+          if (!mounted) return;
+          setState(() {
+            _liveScores =
+                FirestoreMatchSyncService.scoresFromAnswers(answers);
+            for (final a in answers) {
+              if (a.displayName.isNotEmpty) {
+                _liveNames[a.fxUid] = a.displayName;
+              }
+            }
+          });
+        }, onError: (_) {});
+      } else if (_cfg.mode == GameMode.daily) {
         qs = repo.dailySelection(DateTime.now());
       } else if (_cfg.mode == GameMode.boss) {
         qs = repo.randomSelection(
@@ -200,6 +248,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       correct: correct,
       points: points,
     ));
+    if (_cfg.isOnline) {
+      // Online room: submit this scored answer to Firestore as your
+      // own `{authUid}_{questionIndex}` doc (best effort — a failed
+      // submit must never block local play).
+      final code = _cfg.onlineRoomCode;
+      if (code != null) {
+        final profile = ref.read(appStateProvider).profile;
+        unawaited(_sync
+            .submitOnlineAnswer(
+              code: code,
+              questionIndex: _index,
+              questionId: _q.id,
+              answerIndex: selectedIndex,
+              correct: correct,
+              points: points,
+              fxUid: profile.fxUid,
+            )
+            .catchError((_) {}));
+      }
+    }
     if (_cfg.mode == GameMode.learn) return; // Wait for Next button.
     Future.delayed(const Duration(milliseconds: 1000), _next);
   }
@@ -229,14 +297,17 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final rng = Random();
 
     // --- Local bot / team simulation (clearly labelled bots) ---
+    // Skipped for online rooms: opponents are real players, scored
+    // from the room's answers stream (see below).
     String? opponentName;
     int? opponentScore;
     int? teamScore;
     int? oppTeamScore;
     var won = _correct * 2 >= total; // solo modes: 50%+ counts as a win
-    if (_cfg.mode == GameMode.ranked ||
-        _cfg.mode == GameMode.private ||
-        _cfg.mode == GameMode.tournament) {
+    if (!_cfg.isOnline &&
+        (_cfg.mode == GameMode.ranked ||
+            _cfg.mode == GameMode.private ||
+            _cfg.mode == GameMode.tournament)) {
       opponentName =
           _cfg.vsBotName ?? kLocalBots[rng.nextInt(kLocalBots.length)].name;
       final botCorrect = 4 + rng.nextInt(5); // 4..8 of 10
@@ -255,6 +326,42 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     }
     if (_cfg.mode == GameMode.endless || _cfg.mode == GameMode.survival) {
       won = _correct >= 5;
+    }
+    // --- Online room results: final scores from the answers stream.
+    Map<String, int>? onlineScores;
+    Map<String, String>? onlineNames;
+    if (_cfg.isOnline) {
+      final code = _cfg.onlineRoomCode;
+      final myFxUid = state.profile.fxUid;
+      if (code != null) {
+        try {
+          final answers = await _sync.fetchAnswers(code);
+          onlineScores =
+              FirestoreMatchSyncService.scoresFromAnswers(answers);
+          onlineNames = {
+            for (final a in answers)
+              if (a.displayName.isNotEmpty) a.fxUid: a.displayName,
+          };
+        } catch (_) {
+          onlineScores = null;
+        }
+        onlineScores ??= <String, int>{};
+        onlineScores.putIfAbsent(myFxUid, () => _score);
+        onlineNames ??= <String, String>{};
+        onlineNames.putIfAbsent(myFxUid, () => state.profile.displayName);
+        if (onlineScores.isNotEmpty) {
+          // Top score (a tie at the top counts as a win).
+          final top = onlineScores.values.reduce(max);
+          won = _score >= top;
+        }
+        // The host marks the room finished (best effort only).
+        try {
+          final room = await _sync.getRoom(code);
+          if (room != null && room.hostUid == _sync.authUid) {
+            await _sync.finishMatch(code);
+          }
+        } catch (_) {}
+      }
     }
     final ratingDelta = _cfg.mode == GameMode.ranked
         ? Scoring.ratingDelta(myScore: _score, oppScore: opponentScore ?? 0)
@@ -310,6 +417,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       dailyReward: isDailyReward,
       newlyUnlocked: unlocked,
       tournamentOutcome: tournamentOutcome,
+      onlineScores: onlineScores,
+      onlineNames: onlineNames,
+      onlineRoomCode: _cfg.isOnline ? _cfg.onlineRoomCode : null,
       log: List.of(_log),
     );
     context.go('/results', extra: result);
@@ -318,6 +428,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _answersSub?.cancel();
     super.dispose();
   }
 
@@ -392,6 +503,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           )),
                   ],
                 ),
+                if (_cfg.isOnline && _liveScores.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _onlineScoreboard(),
+                ],
                 if (_cfg.mode == GameMode.boss) ...[
                   const SizedBox(height: 8),
                   Row(
@@ -587,6 +702,36 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _onlineScoreboard() {
+    final myFxUid = ref.read(appStateProvider).profile.fxUid;
+    final entries = _liveScores.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Card(
+      color: Colors.white10,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            const Text('Live scores:',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            for (final e in entries)
+              Text(
+                '${_liveNames[e.key] ?? e.key}${e.key == myFxUid ? ' (you)' : ''}: ${e.value}',
+                style: TextStyle(
+                  fontWeight: e.key == myFxUid
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: e.key == myFxUid ? Colors.amber : Colors.white,
+                ),
+              ),
+          ],
         ),
       ),
     );

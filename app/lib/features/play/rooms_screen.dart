@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -8,13 +9,24 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:fx_quiz_legends/core/game/game_config.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
+import 'package:fx_quiz_legends/core/models/question.dart';
+import 'package:fx_quiz_legends/core/services/firestore_match_sync_service.dart';
+import 'package:fx_quiz_legends/core/services/match_sync_service.dart';
+import 'package:fx_quiz_legends/core/services/question_repository.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
-/// Private rooms (local-first): create a 6-character room code, share
-/// it as text or QR, join by code. No server: the lobby offers
-/// pass-and-play on this device or a clearly-labelled local bot.
-/// The room code is validated locally against the code shown.
+/// Private rooms: online rooms via Firestore, plus the original
+/// local-only rooms (pass-and-play / local bot) below.
+///
+/// Online flow (fits the deployed firestore.rules — room docs are
+/// host-only for writes): the host creates a 6-character room doc
+/// and a lobby. A joiner writes a join-marker doc in the room's
+/// answers subcollection; the host's join listener adopts them into
+/// the room's players array. The host starts the match when at
+/// least 2 players are in the lobby; everyone then plays the same
+/// synced question set and sees live scores.
 class RoomsScreen extends ConsumerStatefulWidget {
   const RoomsScreen({super.key});
 
@@ -23,12 +35,28 @@ class RoomsScreen extends ConsumerStatefulWidget {
 }
 
 class _RoomsScreenState extends ConsumerState<RoomsScreen> {
-  String? _roomCode;
+  final _sync = FirestoreMatchSyncService.instance;
   final _joinController = TextEditingController();
+  final _onlineJoinController = TextEditingController();
+
+  // Local-only room (unchanged behaviour).
+  String? _localCode;
+
+  // Online room state.
+  String _category = 'All';
+  String? _onlineCode;
+  bool _isHost = false;
+  bool _inLobby = false;
+  bool _busy = false;
+  bool _navigatedToGame = false;
+  StreamSubscription<List<RoomAnswer>>? _joinsSub;
+  final Set<String> _adoptedJoins = {};
 
   @override
   void dispose() {
+    _joinsSub?.cancel();
     _joinController.dispose();
+    _onlineJoinController.dispose();
     super.dispose();
   }
 
@@ -38,9 +66,183 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     return List.generate(6, (_) => chars[r.nextInt(chars.length)]).join();
   }
 
+  void _showError(Object e) {
+    final message = e is RoomException
+        ? e.message
+        : 'Something went wrong. Check your connection and try again.';
+    showFxSnack(context, message);
+  }
+
+  Future<void> _createOnlineRoom() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final profile = ref.read(appStateProvider).profile;
+      final code = await _sync.createRoom(
+        hostFxUid: profile.fxUid,
+        displayName: profile.displayName,
+        category: _category,
+      );
+      if (!mounted) return;
+      _adoptedJoins
+        ..clear()
+        ..add(profile.fxUid);
+      setState(() {
+        _onlineCode = code;
+        _isHost = true;
+        _inLobby = true;
+        _navigatedToGame = false;
+        _busy = false;
+      });
+      _startJoinListener(code);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(e);
+    }
+  }
+
+  Future<void> _joinOnlineRoom() async {
+    if (_busy) return;
+    final code = _onlineJoinController.text.trim().toUpperCase();
+    if (code.length != 6) {
+      showFxSnack(context, 'Room codes are 6 characters long.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final profile = ref.read(appStateProvider).profile;
+      await _sync.joinRoom(
+        code,
+        fxUid: profile.fxUid,
+        displayName: profile.displayName,
+      );
+      if (!mounted) return;
+      _adoptedJoins.clear();
+      setState(() {
+        _onlineCode = code;
+        _isHost = false;
+        _inLobby = true;
+        _navigatedToGame = false;
+        _busy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(e);
+    }
+  }
+
+  /// Host only: watches join markers, adopts new joiners into the
+  /// room's players array, and prunes players whose join marker is
+  /// gone (they left the lobby).
+  void _startJoinListener(String code) {
+    _joinsSub?.cancel();
+    _joinsSub = _sync.watchJoins(code).listen((joins) async {
+      final seenFxUids = joins.map((j) => j.fxUid).toSet();
+      for (final join in joins) {
+        if (join.fxUid.isEmpty || _adoptedJoins.contains(join.fxUid)) {
+          continue;
+        }
+        _adoptedJoins.add(join.fxUid);
+        try {
+          await _sync.addPlayerToRoom(
+            code,
+            RoomPlayer(
+                fxUid: join.fxUid, name: join.displayName, ready: true),
+          );
+        } catch (_) {
+          // Adoption is retried on the next join snapshot.
+          _adoptedJoins.remove(join.fxUid);
+        }
+      }
+      try {
+        final room = await _sync.getRoom(code);
+        if (room == null) return;
+        for (final player in room.players) {
+          if (player.fxUid == room.hostFxUid) continue;
+          if (_adoptedJoins.contains(player.fxUid) &&
+              !seenFxUids.contains(player.fxUid)) {
+            await _sync.removePlayerFromRoom(code, player);
+          }
+        }
+      } catch (_) {
+        // Pruning is best effort.
+      }
+    }, onError: (_) {});
+  }
+
+  /// Host only: picks the synced question set and starts the match.
+  /// The room stream flips to 'playing' and the lobby navigates
+  /// everyone (including the host) into the game.
+  Future<void> _startOnlineMatch(MatchState room) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final repo = await QuestionRepository.load();
+      await _sync.startMatch(
+        code: room.matchId,
+        repo: repo,
+        category: room.category,
+        count: 10,
+      );
+      if (mounted) setState(() => _busy = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(e);
+    }
+  }
+
+  void _enterGame(String code, String category) {
+    context.push(
+      '/game',
+      extra: GameConfig(
+        mode: GameMode.private,
+        category: category,
+        roomCode: code,
+        matchId: code,
+        isOnline: true,
+      ),
+    );
+  }
+
+  /// Cleans up the lobby without touching widget state (for the
+  /// system-back path, where the widget may already be gone).
+  Future<void> _cleanupLobbySilently() async {
+    await _joinsSub?.cancel();
+    _joinsSub = null;
+    final code = _onlineCode;
+    if (code == null) return;
+    try {
+      if (_isHost) {
+        await _sync.deleteRoom(code);
+      } else {
+        await _sync.leaveRoom(code);
+      }
+    } catch (_) {
+      // Leaving must never crash.
+    }
+  }
+
+  Future<void> _exitLobby() async {
+    await _cleanupLobbySilently();
+    if (!mounted) return;
+    setState(() {
+      _onlineCode = null;
+      _isHost = false;
+      _inLobby = false;
+      _navigatedToGame = false;
+      _adoptedJoins.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
+    if (_inLobby && _onlineCode != null) {
+      return _buildLobby(state.profile.fxUid);
+    }
     return FxScaffold(
       title: 'Private Rooms',
       body: SingleChildScrollView(
@@ -48,35 +250,39 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SectionHeader(title: 'Online rooms'),
+            _onlineSection(state),
+            const SectionHeader(title: 'Local rooms (this device only)'),
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Private rooms run locally in this build — there is no online lobby yet. Create a code, share it, and play pass-and-play with a friend on this device or against a clearly-labelled local bot.',
+                  'Local rooms run on this device only — no sign-in, no other players online. Create a code, share it, and play pass-and-play with a friend on this device or against a clearly-labelled local bot.',
                   style: TextStyle(color: Colors.grey),
                 ),
               ),
             ),
-            const SectionHeader(title: 'Create a room'),
+            const SectionHeader(title: 'Create a local room'),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    if (_roomCode == null)
+                    if (_localCode == null)
                       ElevatedButton(
-                        onPressed: () => setState(() => _roomCode = _newCode()),
+                        onPressed: () =>
+                            setState(() => _localCode = _newCode()),
                         child: const Text('Create room code'),
                       )
                     else ...[
-                      Text(_roomCode!,
+                      Text(_localCode!,
                           style: const TextStyle(
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 6)),
                       const SizedBox(height: 12),
                       QrImageView(
-                        data: 'FXQUIZ-ROOM-$_roomCode',
+                        data: 'FXQUIZ-ROOM-$_localCode',
                         size: 160,
                         backgroundColor: Colors.white,
                       ),
@@ -87,7 +293,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                             child: OutlinedButton.icon(
                               onPressed: () {
                                 Share.share(
-                                  'Join my FX Quiz - Legends private room! Room code: $_roomCode. Host: ${state.profile.displayName} (${state.profile.fxUid})',
+                                  'Join my FX Quiz - Legends private room! Room code: $_localCode. Host: ${state.profile.displayName} (${state.profile.fxUid})',
                                 );
                               },
                               icon: const Icon(Icons.share),
@@ -97,7 +303,8 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: OutlinedButton(
-                              onPressed: () => setState(() => _roomCode = null),
+                              onPressed: () =>
+                                  setState(() => _localCode = null),
                               child: const Text('Close room'),
                             ),
                           ),
@@ -108,7 +315,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                         onPressed: () => context.push('/game',
                             extra: GameConfig(
                               mode: GameMode.private,
-                              roomCode: _roomCode,
+                              roomCode: _localCode,
                               passAndPlay: true,
                             )),
                         child: const Text('Start pass-and-play match'),
@@ -121,7 +328,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                           context.push('/game',
                               extra: GameConfig(
                                 mode: GameMode.private,
-                                roomCode: _roomCode,
+                                roomCode: _localCode,
                                 vsBotName: bot.name,
                               ));
                         },
@@ -132,7 +339,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                 ),
               ),
             ),
-            const SectionHeader(title: 'Join a room'),
+            const SectionHeader(title: 'Join a local room'),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -156,7 +363,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                               context, 'Room codes are 6 characters long.');
                           return;
                         }
-                        if (_roomCode != null && code == _roomCode) {
+                        if (_localCode != null && code == _localCode) {
                           context.push('/game',
                               extra: GameConfig(
                                 mode: GameMode.private,
@@ -170,6 +377,12 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                       },
                       child: const Text('Join room'),
                     ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'To join an online room, use the online section at the top of this screen.',
+                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -177,6 +390,265 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
             const SectionHeader(title: 'Your private match history'),
             _history(state),
             const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _onlineSection(AppState state) {
+    if (!_sync.isSignedIn) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Sign in with Google to play online rooms.',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Online rooms need a signed-in account so other players can see who you are. Local rooms below still work without signing in.',
+                style: TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => setState(() {}),
+                child: const Text('I signed in — refresh'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Text('Category',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButton<String>(
+                    value: _category,
+                    isExpanded: true,
+                    items: [
+                      const DropdownMenuItem(
+                          value: 'All', child: Text('All categories')),
+                      for (final c in kCategories)
+                        DropdownMenuItem(value: c, child: Text(c)),
+                    ],
+                    onChanged: _busy
+                        ? null
+                        : (v) {
+                            if (v != null) setState(() => _category = v);
+                          },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: _busy ? null : _createOnlineRoom,
+              child: const Text('Create online room'),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Share the 6-character code with friends — they join from this screen. The room closes 2 hours after it is created.',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            const Divider(),
+            const SizedBox(height: 4),
+            const Text('Join an online room',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _onlineJoinController,
+                    textCapitalization: TextCapitalization.characters,
+                    maxLength: 6,
+                    decoration: const InputDecoration(
+                      labelText: '6-character room code',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _busy ? null : _joinOnlineRoom,
+                  child: const Text('Join'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLobby(String myFxUid) {
+    final code = _onlineCode!;
+    return PopScope(
+      onPopInvokedWithResult: (_, __) =>
+          unawaited(_cleanupLobbySilently()),
+      child: FxScaffold(
+        title: 'Room $code',
+        body: StreamBuilder<MatchState>(
+          stream: _sync.watchRoom(code),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return _lobbyMessage(
+                'Could not load the room. Check your connection and try again.',
+                actionLabel: 'Back to rooms',
+                onAction: _exitLobby,
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final room = snapshot.data!;
+            if (!room.exists) {
+              return _lobbyMessage(
+                'The host left — the room was closed.',
+                actionLabel: 'Back to rooms',
+                onAction: _exitLobby,
+              );
+            }
+            if (room.isPlaying && !_navigatedToGame) {
+              _navigatedToGame = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _enterGame(room.matchId, room.category);
+              });
+              return _lobbyMessage('The host started the match…');
+            }
+            if (room.isFinished) {
+              return _lobbyMessage(
+                'This match has finished.',
+                actionLabel: 'Back to rooms',
+                onAction: _exitLobby,
+              );
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          Text(code,
+                              style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 6)),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${room.category} · ${room.players.length}/${room.maxPlayers} players · ${_isHost ? 'You are the host' : 'Host: ${room.hostFxUid}'}',
+                            style: const TextStyle(color: Colors.grey),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const SectionHeader(title: 'Players'),
+                  for (final player in room.players)
+                    JoinPop(
+                      key: ValueKey(player.fxUid),
+                      child: Card(
+                        child: ListTile(
+                          leading: Icon(
+                            player.fxUid == room.hostFxUid
+                                ? Icons.star
+                                : Icons.person,
+                            color: player.fxUid == room.hostFxUid
+                                ? Colors.amber
+                                : null,
+                          ),
+                          title: Text(
+                            player.name +
+                                (player.fxUid == myFxUid ? ' (you)' : ''),
+                          ),
+                          subtitle: Text(player.fxUid),
+                          trailing: player.fxUid == room.hostFxUid
+                              ? const Text('Host')
+                              : null,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  if (_isHost) ...[
+                    ElevatedButton(
+                      onPressed: room.players.length >= 2 && !_busy
+                          ? () => _startOnlineMatch(room)
+                          : null,
+                      child: Text(room.players.length >= 2
+                          ? 'Start match (${room.players.length} players)'
+                          : 'Waiting for players (need at least 2)'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _exitLobby,
+                      child: const Text('Close room'),
+                    ),
+                  ] else ...[
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text(
+                          'Waiting for the host to start the match…',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: _busy ? null : _exitLobby,
+                      child: const Text('Leave room'),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _lobbyMessage(
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 16),
+              ElevatedButton(onPressed: onAction, child: Text(actionLabel)),
+            ],
           ],
         ),
       ),

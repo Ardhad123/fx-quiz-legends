@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:fx_quiz_legends/core/game/game_config.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
+import 'package:fx_quiz_legends/core/services/firestore_match_sync_service.dart';
+import 'package:fx_quiz_legends/core/services/match_sync_service.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
@@ -30,6 +34,9 @@ class GameResult {
     this.dailyReward = false,
     this.newlyUnlocked = const [],
     this.tournamentOutcome,
+    this.onlineScores,
+    this.onlineNames,
+    this.onlineRoomCode,
     required this.log,
   });
 
@@ -51,17 +58,66 @@ class GameResult {
   final bool dailyReward;
   final List<String> newlyUnlocked;
   final String? tournamentOutcome;
+
+  /// Online room results: final scores per FX UID, from the room's
+  /// answers stream (all players, not just you). Null for offline
+  /// matches.
+  final Map<String, int>? onlineScores;
+  final Map<String, String>? onlineNames;
+  final String? onlineRoomCode;
   final List<AnswerLog> log;
 
   double get accuracy => total == 0 ? 0 : correct / total;
 }
 
-class ResultsScreen extends ConsumerWidget {
+class ResultsScreen extends ConsumerStatefulWidget {
   const ResultsScreen({super.key, required this.result});
   final GameResult result;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends ConsumerState<ResultsScreen> {
+  StreamSubscription<List<RoomAnswer>>? _answersSub;
+  Map<String, int> _liveScores = {};
+  Map<String, String> _liveNames = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _liveScores = Map.of(widget.result.onlineScores ?? {});
+    _liveNames = Map.of(widget.result.onlineNames ?? {});
+    final code = widget.result.onlineRoomCode;
+    if (code != null) {
+      // Keep the room scoreboard live: other players may still be
+      // finishing when you land here.
+      _answersSub = FirestoreMatchSyncService.instance
+          .watchAnswers(code)
+          .listen((answers) {
+        if (!mounted) return;
+        setState(() {
+          _liveScores =
+              FirestoreMatchSyncService.scoresFromAnswers(answers);
+          for (final a in answers) {
+            if (a.displayName.isNotEmpty) {
+              _liveNames[a.fxUid] = a.displayName;
+            }
+          }
+        });
+      }, onError: (_) {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _answersSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = widget.result;
     final state = ref.watch(appStateProvider);
     final accuracyPct = (result.accuracy * 100).round();
     return FxScaffold(
@@ -121,6 +177,10 @@ class ResultsScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            if (result.onlineRoomCode != null) ...[
+              const SizedBox(height: 12),
+              _onlineResultsCard(state.profile.fxUid),
+            ],
             if (result.opponentName != null) ...[
               const SizedBox(height: 12),
               Card(
@@ -276,6 +336,54 @@ class ResultsScreen extends ConsumerWidget {
               onPressed: () => context.go('/'),
               child: const Text('Back to Home'),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// All players' final scores for an online room, live from the
+  /// answers stream. Your own row is highlighted.
+  Widget _onlineResultsCard(String myFxUid) {
+    final entries = _liveScores.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Online room results',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            const Text(
+              'Scores update live as the other players finish.',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
+            const SizedBox(height: 8),
+            if (entries.isEmpty)
+              const Text('No scores yet — waiting for players to finish.'),
+            for (var i = 0; i < entries.length; i++)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  child: Text('${i + 1}'),
+                ),
+                title: Text(
+                  '${_liveNames[entries[i].key] ?? entries[i].key}'
+                  '${entries[i].key == myFxUid ? ' (you)' : ''}',
+                  style: TextStyle(
+                    fontWeight: entries[i].key == myFxUid
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                ),
+                subtitle: Text(entries[i].key),
+                trailing: Text(
+                  '${entries[i].value} pts',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
           ],
         ),
       ),

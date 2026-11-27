@@ -274,6 +274,14 @@ class Profile {
 
   final String fxUid;
   String displayName;
+
+  /// Returns a copy of this profile with a different FX UID (used when
+  /// Google sign-in claims a fresh UID because the local one was taken).
+  /// All stats, ledger, history and settings are carried over unchanged.
+  Profile withFxUid(String fxUid) {
+    final json = toJson()..['fxUid'] = fxUid;
+    return Profile.fromJson(json);
+  }
   final DateTime createdAt;
   int xp;
   int coins;
