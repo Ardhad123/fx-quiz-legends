@@ -12,7 +12,20 @@
           "package_name": "com.fxquiz.legends.fx_quiz_legends"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "437227166502-1fjvdobqontvfcpu6a20ccq9knpt5f0n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fxquiz.legends.fx_quiz_legends",
+            "certificate_hash": "f8614fe172782ab0503b92984ab76be66e060eff"
+          }
+        },
+        {
+          "client_id": "437227166502-0b4s9u3fqqnpt7uhfdr31g9955uqs0fa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAOnHSp-_8yBRJN7y6UNWRCavMxjerdltY"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "437227166502-0b4s9u3fqqnpt7uhfdr31g9955uqs0fa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

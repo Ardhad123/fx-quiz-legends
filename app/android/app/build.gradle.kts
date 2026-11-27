@@ -2,6 +2,12 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    // Google Services plugin (version declared in settings.gradle.kts):
+    // generates R.string.default_web_client_id etc. from
+    // google-services.json so Google Sign-In works. It also activates
+    // FirebaseInitProvider auto-init; Dart-side Firebase.initializeApp
+    // treats the resulting duplicate-app as success (see main.dart).
+    id("com.google.gms.google-services")
 }
 
 android {
