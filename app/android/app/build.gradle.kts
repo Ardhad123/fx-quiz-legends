@@ -29,6 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // Fixed debug keystore committed in the repo (android/debug.keystore,
+    // standard Android debug credentials). The release build signs with
+    // the debug keys (see below), and CI runners are ephemeral, so a
+    // per-run generated keystore would give every APK a different SHA-1
+    // and Firebase Google Sign-In registration would never stick.
+    // This keystore is the public debug key — never use it for a
+    // production release signing config.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("../debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

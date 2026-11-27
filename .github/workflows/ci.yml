@@ -31,12 +31,13 @@ jobs:
         working-directory: app
       - run: flutter build apk --release
         working-directory: app
-      # Print the debug keystore SHA-1 so it can be registered in Firebase
-      # for Google Sign-In. Must run AFTER the build: Flutter/Gradle
-      # generates ~/.android/debug.keystore on first build, so before the
-      # build there is no keystore yet. Non-failing as a safety net.
+      # Print the SHA-1 of the fixed debug keystore committed in the repo
+      # (app/android/debug.keystore) — the APK is signed with it, so this
+      # fingerprint is stable across runs. Register it in Firebase
+      # (project fx-quiz-legends → Android app → SHA certificate
+      # fingerprints) to enable Google Sign-In in the APK.
       - name: Print debug keystore SHA-1 (for Firebase Google Sign-In)
-        run: keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null | grep -A1 SHA1 || echo "no debug keystore yet"
+        run: keytool -list -v -keystore app/android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null | grep -A1 SHA1
       - uses: actions/upload-artifact@v4
         with:
           name: fx-quiz-legends-android-apk
