@@ -31,9 +31,42 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- NOTE (crash bisect, 27 Nov 2026): the AdMob APPLICATION_ID
-             meta-data and the MobileAdsInitProvider removal were deleted
-             with google_mobile_ads itself — see ADMOB.md. -->
+        <!-- AdMob application ID (see ADMOB.md) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-4252845026531841~1254616072" />
+        <!-- Remove the Google Mobile Ads auto-init provider: the SDK is
+             initialised from Dart only, after the first frame (see
+             app.dart). The provider runs before Flutter and its native
+             init crashed the app at launch (Android "runtime exception"
+             dialog, v0.3.0, 27 Nov 2026) — the only new Java code that
+             runs before Flutter in v0.3.0. Ads still work: they are
+             initialised from Dart via MobileAds.instance.initialize().
+             (FirebaseInitProvider was ruled out: the google-services
+             Gradle plugin is not applied, so no Firebase string
+             resources exist in the APK and the provider is dormant.) -->
+        <provider
+            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
+            android:authorities="${applicationId}.mobileadsinitprovider"
+            tools:node="remove" />
+        <!-- Disable WorkManager auto-init (androidx.startup): the
+             WorkManagerInitializer is pulled in transitively by
+             google_mobile_ads 8.0.0 and is the prime suspect for the
+             instant launch crash (27 Nov 2026) — the no-ads bisect
+             build opened fine, and this is the only new pre-Flutter
+             native init left once MobileAdsInitProvider is removed.
+             WorkManager is not used by the app itself; ads are
+             initialised from Dart only, after the first frame. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.impl.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

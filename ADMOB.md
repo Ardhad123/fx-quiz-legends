@@ -1,15 +1,5 @@
 # AdMob — FX Quiz Legends
 
-> **BISECT — ads temporarily removed (27 Nov 2026):** `google_mobile_ads`
-> was fully removed from the app (pubspec, AndroidManifest
-> `APPLICATION_ID` meta-data, `AppOpenAdService`,
-> `RewardedAdService`, the Shop "Watch an ad" button) as the first
-> bisect variant for the v0.3.0 instant launch crash — the ads SDK is
-> the prime suspect (v0.1.0 without ads worked on the phone; the
-> MobileAdsInitProvider removal did not fix the crash). If this build
-> launches cleanly, ads were the cause; restore by reverting that
-> commit — the IDs below are unchanged and still valid.
-
 IDs supplied by the user 2026-11-27 (AdMob account):
 
 - **App ID:** `ca-app-pub-4252845026531841~1254616072`
@@ -44,3 +34,17 @@ IDs supplied by the user 2026-11-27 (AdMob account):
 - Debug builds use Google's official test rewarded unit
   (`ca-app-pub-3940256099942544/5224354917`); release builds use the real
   unit above.
+
+## Launch crash (27 Nov 2026) — WorkManager auto-init disabled
+- Every build with google_mobile_ads 8.0.0 crashed instantly at launch
+  (Android "runtime exception" dialog). Removing MobileAdsInitProvider
+  alone did NOT fix it; the no-ads bisect build (commit 2606dad) opened
+  fine, proving ads were the cause.
+- Prime suspect: WorkManagerInitializer (androidx.startup), pulled in
+  transitively by google_mobile_ads 8.0.0 — the only new pre-Flutter
+  native init. It is disabled in AndroidManifest.xml via
+  `tools:node="remove"` on the `androidx.work.impl.WorkManagerInitializer`
+  meta-data (MobileAdsInitProvider removal kept as well). Ads are still
+  initialised from Dart only, after the first frame.
+- If an ads build still crashes, check the merged manifest for other
+  auto-init providers and the user's logcat before guessing further.
