@@ -10,6 +10,11 @@ set(BINARY_NAME "fx_quiz_legends")
 # versions of CMake.
 cmake_policy(VERSION 3.14...3.25)
 
+# The Firebase C++ SDK (firebase_core Windows plugin) still ships a
+# CMakeLists.txt requiring CMake < 3.5, which CMake 4 removed. Allow it;
+# this only affects sub-projects whose minimum is below 3.5.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "Minimum CMake policy version" FORCE)
+
 # Define build configuration option.
 get_property(IS_MULTICONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(IS_MULTICONFIG)
