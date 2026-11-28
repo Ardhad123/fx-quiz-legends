@@ -1,4 +1,4 @@
-package com.fxquiz.legends.fx_quiz_legends
+package com.fx.quiz
 
 import io.flutter.embedding.android.FlutterActivity
 

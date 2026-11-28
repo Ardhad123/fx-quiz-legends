@@ -180,27 +180,38 @@ class FirestoreMatchSyncService implements MatchSyncService {
   }
 
   /// Creates a lobby room as host. Returns the 6-character code.
-  /// The host is the first player in the room.
+  /// The host is the first player in the room. For a Team Battle 5v5
+  /// room pass [mode] 'Team Battle 5v5' (maxPlayers 10, teamSize 5);
+  /// the host is assigned Team A. Private rooms keep mode
+  /// 'Private Room' and no teams.
   Future<String> createRoom({
     required String hostFxUid,
     required String displayName,
     String category = 'All',
     int maxPlayers = 10,
+    String mode = 'Private Room',
   }) async {
     final uid = await _requireUid();
     final code = _newCode();
     final now = DateTime.now();
+    final isTeam = mode == 'Team Battle 5v5';
+    final effectiveMax = isTeam ? 10 : maxPlayers;
     await _roomDoc(code).set({
       'code': code,
       'hostFxUid': hostFxUid,
       'hostUid': uid,
       'status': 'lobby',
-      'mode': 'Private Room',
+      'mode': mode,
       'category': category,
-      'maxPlayers': maxPlayers,
+      'maxPlayers': effectiveMax,
+      'teamSize': isTeam ? 5 : null,
       'players': [
-        RoomPlayer(fxUid: hostFxUid, name: displayName, ready: true)
-            .toJson(),
+        RoomPlayer(
+          fxUid: hostFxUid,
+          name: displayName,
+          ready: true,
+          team: isTeam ? 'A' : '',
+        ).toJson(),
       ],
       'currentQuestion': 0,
       'questionIds': <String>[],
@@ -246,6 +257,32 @@ class FirestoreMatchSyncService implements MatchSyncService {
       },
       SetOptions(merge: true),
     );
+  }
+
+  /// Host only: assigns [team] ('A' | 'B') to [fxUid] in a team room.
+  /// Rewrites the room's players array with that player's team set —
+  /// a host-only room-doc write, allowed by firestore.rules (only the
+  /// host may update a room doc), so no rules change is needed.
+  /// No-op when the player is not in the room.
+  Future<void> assignTeam(String code, String fxUid, String team) async {
+    assert(team == 'A' || team == 'B');
+    await _requireUid();
+    final snap = await _roomDoc(code).get();
+    if (!snap.exists || snap.data() == null) return;
+    final room = MatchState.fromRoomDoc(code, snap.data()!);
+    if (!room.isTeamRoom) return;
+    var changed = false;
+    final players = room.players.map((p) {
+      if (p.fxUid == fxUid && p.team != team) {
+        changed = true;
+        return p.copyWith(team: team);
+      }
+      return p;
+    }).toList();
+    if (!changed) return;
+    await _roomDoc(code).update({
+      'players': players.map((p) => p.toJson()).toList(),
+    });
   }
 
   /// Host only: adds a player (adopted from their join marker) to the
@@ -399,6 +436,29 @@ class FirestoreMatchSyncService implements MatchSyncService {
     for (final a in answers) {
       if (a.kind != 'answer') continue;
       scores[a.fxUid] = (scores[a.fxUid] ?? 0) + a.points;
+    }
+    return scores;
+  }
+
+  /// Sums points per team ('A' / 'B') from submitted answers, using
+  /// the room's player list for the fxUid -> team mapping. Mirrors the
+  /// pure top-level [scoresByTeam] in match_sync_service.dart (kept
+  /// as a static here so room callers need only this class); answers
+  /// from a player with no team are ignored.
+  static Map<String, int> scoresByTeam(
+    List<RoomAnswer> answers,
+    List<RoomPlayer> players,
+  ) {
+    final teamOf = <String, String>{
+      for (final p in players)
+        if (p.hasTeam) p.fxUid: p.team,
+    };
+    final scores = <String, int>{'A': 0, 'B': 0};
+    for (final a in answers) {
+      if (a.kind != 'answer') continue;
+      final team = teamOf[a.fxUid];
+      if (team == null) continue;
+      scores[team] = (scores[team] ?? 0) + a.points;
     }
     return scores;
   }

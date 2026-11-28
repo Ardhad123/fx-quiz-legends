@@ -70,7 +70,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyAOnHSp-_8yBRJN7y6UNWRCavMxjerdltY',
-    appId: '1:437227166502:android:77f7ea447cc430004affe7',
+    appId: '1:437227166502:android:e992aead7578d5d34affe7',
     messagingSenderId: '437227166502',
     projectId: 'fx-quiz-legends',
     storageBucket: 'fx-quiz-legends.firebasestorage.app',

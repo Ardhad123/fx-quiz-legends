@@ -37,6 +37,8 @@ class GameResult {
     this.onlineScores,
     this.onlineNames,
     this.onlineRoomCode,
+    this.onlineTeamScores,
+    this.onlineTeamByFxUid,
     required this.log,
   });
 
@@ -65,9 +67,20 @@ class GameResult {
   final Map<String, int>? onlineScores;
   final Map<String, String>? onlineNames;
   final String? onlineRoomCode;
+
+  /// Online Team Battle 5v5: totals per team ('A' / 'B') and the
+  /// fxUid -> team mapping, so the results screen can recompute live
+  /// team totals as other players finish. Null for non-team matches.
+  final Map<String, int>? onlineTeamScores;
+  final Map<String, String>? onlineTeamByFxUid;
   final List<AnswerLog> log;
 
   double get accuracy => total == 0 ? 0 : correct / total;
+
+  /// True for an online Team Battle 5v5 result (real players, real
+  /// team totals) — as opposed to the offline local-bot simulation.
+  bool get isOnlineTeam =>
+      mode == GameMode.team && onlineRoomCode != null;
 }
 
 class ResultsScreen extends ConsumerStatefulWidget {
@@ -82,12 +95,29 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   StreamSubscription<List<RoomAnswer>>? _answersSub;
   Map<String, int> _liveScores = {};
   Map<String, String> _liveNames = {};
+  Map<String, int> _liveTeamScores = {};
+
+  Map<String, int> _teamScoresFrom(
+      Map<String, int> scores, Map<String, String>? teamByFxUid) {
+    if (teamByFxUid == null) return {'A': 0, 'B': 0};
+    final totals = <String, int>{'A': 0, 'B': 0};
+    for (final e in scores.entries) {
+      switch (teamByFxUid[e.key]) {
+        case 'A':
+          totals['A'] = (totals['A'] ?? 0) + e.value;
+        case 'B':
+          totals['B'] = (totals['B'] ?? 0) + e.value;
+      }
+    }
+    return totals;
+  }
 
   @override
   void initState() {
     super.initState();
     _liveScores = Map.of(widget.result.onlineScores ?? {});
     _liveNames = Map.of(widget.result.onlineNames ?? {});
+    _liveTeamScores = Map.of(widget.result.onlineTeamScores ?? {});
     final code = widget.result.onlineRoomCode;
     if (code != null) {
       // Keep the room scoreboard live: other players may still be
@@ -103,6 +133,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             if (a.displayName.isNotEmpty) {
               _liveNames[a.fxUid] = a.displayName;
             }
+          }
+          if (widget.result.isOnlineTeam) {
+            _liveTeamScores =
+                _teamScoresFrom(_liveScores, widget.result.onlineTeamByFxUid);
           }
         });
       }, onError: (_) {});
@@ -197,7 +231,11 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.groups),
-                  title: const Text('Team Battle 5v5 (local simulation)'),
+                  // Online team games are real 5v5 — never labelled a
+                  // simulation. Only the offline bot game is.
+                  title: Text(result.isOnlineTeam
+                      ? 'Team Battle 5v5'
+                      : 'Team Battle 5v5 (local simulation)'),
                   subtitle: Text(
                       'Your team ${result.teamScore} vs opponents ${result.oppTeamScore ?? 0}'),
                 ),
@@ -360,6 +398,13 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
               'Scores update live as the other players finish.',
               style: TextStyle(color: Colors.grey, fontSize: 12),
             ),
+            if (widget.result.isOnlineTeam) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Team A: ${_liveTeamScores['A'] ?? 0}  ·  Team B: ${_liveTeamScores['B'] ?? 0}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
             const SizedBox(height: 8),
             if (entries.isEmpty)
               const Text('No scores yet — waiting for players to finish.'),

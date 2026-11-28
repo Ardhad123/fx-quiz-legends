@@ -73,7 +73,10 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     showFxSnack(context, message);
   }
 
-  Future<void> _createOnlineRoom() async {
+  /// Creates an online room as host. [team] creates a Team Battle
+  /// 5v5 room (mode 'Team Battle 5v5', maxPlayers 10, host on Team A);
+  /// otherwise a Private Room (no teams).
+  Future<void> _createOnlineRoom({bool team = false}) async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
@@ -82,6 +85,8 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
         hostFxUid: profile.fxUid,
         displayName: profile.displayName,
         category: _category,
+        mode: team ? 'Team Battle 5v5' : 'Private Room',
+        maxPlayers: 10,
       );
       if (!mounted) return;
       _adoptedJoins
@@ -135,7 +140,10 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
 
   /// Host only: watches join markers, adopts new joiners into the
   /// room's players array, and prunes players whose join marker is
-  /// gone (they left the lobby).
+  /// gone (they left the lobby). In a team room the host assigns the
+  /// joiner to the team with fewer players (tie -> Team A) via
+  /// [nextTeamForJoin] — a host-only room-doc write, so no rules
+  /// change is needed.
   void _startJoinListener(String code) {
     _joinsSub?.cancel();
     _joinsSub = _sync.watchJoins(code).listen((joins) async {
@@ -146,10 +154,18 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
         }
         _adoptedJoins.add(join.fxUid);
         try {
+          final room = await _sync.getRoom(code);
+          final team = room != null && room.isTeamRoom
+              ? nextTeamForJoin(room.players)
+              : '';
           await _sync.addPlayerToRoom(
             code,
             RoomPlayer(
-                fxUid: join.fxUid, name: join.displayName, ready: true),
+              fxUid: join.fxUid,
+              name: join.displayName,
+              ready: true,
+              team: team,
+            ),
           );
         } catch (_) {
           // Adoption is retried on the next join snapshot.
@@ -194,14 +210,14 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     }
   }
 
-  void _enterGame(String code, String category) {
+  void _enterGame(MatchState room) {
     context.push(
       '/game',
       extra: GameConfig(
-        mode: GameMode.private,
-        category: category,
-        roomCode: code,
-        matchId: code,
+        mode: room.isTeamRoom ? GameMode.team : GameMode.private,
+        category: room.category,
+        roomCode: room.matchId,
+        matchId: room.matchId,
         isOnline: true,
       ),
     );
@@ -235,6 +251,101 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
       _navigatedToGame = false;
       _adoptedJoins.clear();
     });
+  }
+
+  /// A private room needs at least 2 players. A team room needs at
+  /// least 2 players AND at least one player on each team (otherwise
+  /// there is nobody to play against).
+  bool _canStartTeamOrPrivate(MatchState room) {
+    if (room.players.length < 2) return false;
+    if (!room.isTeamRoom) return true;
+    return room.playersInTeam('A').isNotEmpty &&
+        room.playersInTeam('B').isNotEmpty;
+  }
+
+  String _startButtonLabel(MatchState room) {
+    if (room.isTeamRoom) {
+      if (!_canStartTeamOrPrivate(room)) {
+        return 'Waiting for players (need at least 1 per team)';
+      }
+      return 'Start Team Battle '
+          '(${room.playersInTeam('A').length}v${room.playersInTeam('B').length})';
+    }
+    return room.players.length >= 2
+        ? 'Start match (${room.players.length} players)'
+        : 'Waiting for players (need at least 2)';
+  }
+
+  /// Two team columns (5 slots each) for a Team Battle 5v5 lobby.
+  /// Empty slots are shown as placeholders so the 5v5 shape is
+  /// visible before the room fills.
+  Widget _teamLobbyColumns(MatchState room, String myFxUid) {
+    Widget column(String team, Color color) {
+      final members = room.playersInTeam(team);
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Team $team (${members.length}/5)',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            for (var i = 0; i < 5; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: i < members.length
+                    ? JoinPop(
+                        key: ValueKey(
+                            'team$team:${members[i].fxUid}'),
+                        child: Card(
+                          child: ListTile(
+                            leading: Icon(
+                              members[i].fxUid == room.hostFxUid
+                                  ? Icons.star
+                                  : Icons.person,
+                              color: members[i].fxUid == room.hostFxUid
+                                  ? Colors.amber
+                                  : null,
+                            ),
+                            title: Text(
+                              members[i].name +
+                                  (members[i].fxUid == myFxUid
+                                      ? ' (you)'
+                                      : ''),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(members[i].fxUid),
+                          ),
+                        ),
+                      )
+                    : const Card(
+                        child: ListTile(
+                          leading: Icon(Icons.person_outline),
+                          title: Text(
+                            'Empty slot',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                      ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        column('A', Colors.redAccent),
+        const SizedBox(width: 12),
+        column('B', Colors.lightBlueAccent),
+      ],
+    );
   }
 
   @override
@@ -458,6 +569,19 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
               onPressed: _busy ? null : _createOnlineRoom,
               child: const Text('Create online room'),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed:
+                  _busy ? null : () => _createOnlineRoom(team: true),
+              icon: const Icon(Icons.groups),
+              label: const Text('Create Team Battle 5v5 room'),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Team Battle 5v5: up to 10 players, 5 per team. The host assigns each joiner to the team with fewer players. Your answers count for your team.',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 12),
             const Text(
               'Share the 6-character code with friends — they join from this screen. The room closes 2 hours after it is created.',
@@ -527,7 +651,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
             if (room.isPlaying && !_navigatedToGame) {
               _navigatedToGame = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _enterGame(room.matchId, room.category);
+                if (mounted) _enterGame(room);
               });
               return _lobbyMessage('The host started the match…');
             }
@@ -564,40 +688,42 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const SectionHeader(title: 'Players'),
-                  for (final player in room.players)
-                    JoinPop(
-                      key: ValueKey(player.fxUid),
-                      child: Card(
-                        child: ListTile(
-                          leading: Icon(
-                            player.fxUid == room.hostFxUid
-                                ? Icons.star
-                                : Icons.person,
-                            color: player.fxUid == room.hostFxUid
-                                ? Colors.amber
+                  if (room.isTeamRoom)
+                    _teamLobbyColumns(room, myFxUid)
+                  else ...[
+                    const SectionHeader(title: 'Players'),
+                    for (final player in room.players)
+                      JoinPop(
+                        key: ValueKey(player.fxUid),
+                        child: Card(
+                          child: ListTile(
+                            leading: Icon(
+                              player.fxUid == room.hostFxUid
+                                  ? Icons.star
+                                  : Icons.person,
+                              color: player.fxUid == room.hostFxUid
+                                  ? Colors.amber
+                                  : null,
+                            ),
+                            title: Text(
+                              player.name +
+                                  (player.fxUid == myFxUid ? ' (you)' : ''),
+                            ),
+                            subtitle: Text(player.fxUid),
+                            trailing: player.fxUid == room.hostFxUid
+                                ? const Text('Host')
                                 : null,
                           ),
-                          title: Text(
-                            player.name +
-                                (player.fxUid == myFxUid ? ' (you)' : ''),
-                          ),
-                          subtitle: Text(player.fxUid),
-                          trailing: player.fxUid == room.hostFxUid
-                              ? const Text('Host')
-                              : null,
                         ),
                       ),
-                    ),
+                  ],
                   const SizedBox(height: 16),
                   if (_isHost) ...[
                     ElevatedButton(
-                      onPressed: room.players.length >= 2 && !_busy
+                      onPressed: _canStartTeamOrPrivate(room) && !_busy
                           ? () => _startOnlineMatch(room)
                           : null,
-                      child: Text(room.players.length >= 2
-                          ? 'Start match (${room.players.length} players)'
-                          : 'Waiting for players (need at least 2)'),
+                      child: Text(_startButtonLabel(room)),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(

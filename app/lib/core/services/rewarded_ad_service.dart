@@ -17,8 +17,11 @@ class RewardedAdService {
   static const int rewardCoins = 20;
 
   static const String _releaseUnitId =
-      'ca-app-pub-4252845026531841/2385834530';
+      'ca-app-pub-4252845026531841/8255208503';
   static const String _testUnitId = 'ca-app-pub-3940256099942544/5224354917';
+
+  /// Release rewarded unit id (v0.4.0). Exposed for tests only.
+  static String get releaseUnitId => _releaseUnitId;
 
   static String get unitId => kReleaseMode ? _releaseUnitId : _testUnitId;
 

@@ -257,6 +257,19 @@ class FriendsService {
   /// Sends a friend request. Writes into the recipient's subcollection
   /// (create exception) plus a mirror into the sender's own.
   /// Returns null on success, or a short error message.
+  ///
+  /// Alias [sendFriendRequest] is the name AppState.addFriend and
+  /// FriendsScreen use; both do the same FX UID lookup + request.
+  Future<String?> sendFriendRequest({
+    required String myFxUid,
+    required String myName,
+    required String toFxUid,
+  }) =>
+      sendRequest(myFxUid: myFxUid, myName: myName, toFxUid: toFxUid);
+
+  /// Sends a friend request. Writes into the recipient's subcollection
+  /// (create exception) plus a mirror into the sender's own.
+  /// Returns null on success, or a short error message.
   Future<String?> sendRequest({
     required String myFxUid,
     required String myName,

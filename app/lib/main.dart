@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,23 +12,6 @@ import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/core/version.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/firebase_options.dart';
-
-/// True once Crashlytics has been wired up (Firebase init succeeded).
-/// Crashlytics reporting is best-effort and can never break startup:
-/// every call below is guarded with try/catch.
-bool _crashlyticsReady = false;
-
-/// Best-effort Crashlytics report. Never throws, never blocks startup.
-void _recordCrashlyticsError(Object error, StackTrace stack) {
-  if (!_crashlyticsReady) return;
-  try {
-    unawaited(
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
-    );
-  } catch (_) {
-    // Reporting must never break startup.
-  }
-}
 
 /// True once the first frame has been built. Startup-error handling
 /// (below) only replaces the app with the fallback screen while this
@@ -126,23 +108,10 @@ Future<void> main() async {
     WidgetsFlutterBinding.ensureInitialized();
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
-      // Route framework errors to Crashlytics when it is wired up
-      // (only after Firebase init succeeds — see _boot). Guarded so
-      // reporting can never break startup.
-      if (_crashlyticsReady) {
-        try {
-          unawaited(
-            FirebaseCrashlytics.instance.recordFlutterError(details),
-          );
-        } catch (_) {
-          // Reporting must never break startup.
-        }
-      }
       _reportStartupError(details.exception);
     };
     await _boot();
   }, (error, stack) {
-    _recordCrashlyticsError(error, stack);
     _reportStartupError(error);
   });
 }
@@ -155,17 +124,7 @@ Future<void> _boot() async {
   // constructed inside load(), and `Firebase.apps` is empty until
   // the first initializeApp call — initialising here lets session
   // restore actually see the signed-in user.
-  final firebaseReady = await _initFirebase();
-
-  // Wire Crashlytics now that Firebase is up. Guarded: if Crashlytics
-  // itself throws, the app just runs without crash reporting.
-  if (firebaseReady) {
-    try {
-      _crashlyticsReady = true;
-    } catch (_) {
-      _crashlyticsReady = false;
-    }
-  }
+  await _initFirebase();
 
   final appState = await AppState.load();
   SoundService.syncFromSettings(appState.profile.settings.sound);

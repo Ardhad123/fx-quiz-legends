@@ -70,6 +70,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Map<String, int> _liveScores = {};
   final Map<String, String> _liveNames = {};
 
+  // Team Battle 5v5 (online): fxUid -> 'A' | 'B' from the room's
+  // players array, and live totals per team from the answers stream.
+  Map<String, String> _liveTeams = {};
+  Map<String, int> _liveTeamScores = {};
+  bool _isTeamRoom = false;
+
   GameConfig get _cfg => widget.config;
   Question get _q => _questions[_index];
   int get _secondsTotal => _cfg.mode.secondsPerQuestion;
@@ -110,13 +116,20 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         }
         for (final p in room.players) {
           _liveNames[p.fxUid] = p.name;
+          if (p.hasTeam) _liveTeams[p.fxUid] = p.team;
         }
+        _isTeamRoom = room.isTeamRoom;
         // Live mini-scoreboard from the room's answers stream.
         _answersSub = _sync.watchAnswers(code).listen((answers) {
           if (!mounted) return;
           setState(() {
             _liveScores =
                 FirestoreMatchSyncService.scoresFromAnswers(answers);
+            if (_isTeamRoom) {
+              _liveTeamScores =
+                  FirestoreMatchSyncService.scoresByTeam(answers,
+                      room.players);
+            }
             for (final a in answers) {
               if (a.displayName.isNotEmpty) {
                 _liveNames[a.fxUid] = a.displayName;
@@ -314,7 +327,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       opponentScore = botCorrect * 120 + rng.nextInt(80);
       won = _score > opponentScore;
     }
-    if (_cfg.mode == GameMode.team) {
+    // Local team simulation ONLY for offline team play. Online team
+    // rooms are scored from the real answers stream below — the
+    // local-bot branch must never run for them.
+    if (_cfg.mode == GameMode.team && !_cfg.isOnline) {
       final mates = List.generate(4, (_) => 350 + rng.nextInt(350));
       final opps = List.generate(5, (_) => 350 + rng.nextInt(350));
       teamScore = _score + mates.fold<int>(0, (a, b) => a + b);
@@ -330,10 +346,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     // --- Online room results: final scores from the answers stream.
     Map<String, int>? onlineScores;
     Map<String, String>? onlineNames;
+    Map<String, int>? onlineTeamScores;
+    Map<String, String>? onlineTeamByFxUid;
     if (_cfg.isOnline) {
       final code = _cfg.onlineRoomCode;
       final myFxUid = state.profile.fxUid;
       if (code != null) {
+        MatchState? room;
+        try {
+          room = await _sync.getRoom(code);
+        } catch (_) {
+          room = null;
+        }
         try {
           final answers = await _sync.fetchAnswers(code);
           onlineScores =
@@ -342,6 +366,24 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             for (final a in answers)
               if (a.displayName.isNotEmpty) a.fxUid: a.displayName,
           };
+          // Online Team Battle 5v5: team totals from the same answers
+          // stream, using the room's fxUid -> team mapping. Your team
+          // wins on the higher total (a tie counts as a win).
+          if (room != null && room.isTeamRoom) {
+            onlineTeamScores =
+                FirestoreMatchSyncService.scoresByTeam(answers, room.players);
+            onlineTeamByFxUid = {
+              for (final p in room.players)
+                if (p.hasTeam) p.fxUid: p.team,
+            };
+            final myTeam = room.teamOf(myFxUid);
+            if (myTeam == 'A' || myTeam == 'B') {
+              teamScore = onlineTeamScores[myTeam] ?? 0;
+              oppTeamScore =
+                  onlineTeamScores[myTeam == 'A' ? 'B' : 'A'] ?? 0;
+              won = teamScore >= oppTeamScore;
+            }
+          }
         } catch (_) {
           onlineScores = null;
         }
@@ -349,14 +391,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         onlineScores.putIfAbsent(myFxUid, () => _score);
         onlineNames ??= <String, String>{};
         onlineNames.putIfAbsent(myFxUid, () => state.profile.displayName);
-        if (onlineScores.isNotEmpty) {
-          // Top score (a tie at the top counts as a win).
+        if (onlineScores.isNotEmpty &&
+            !(room != null && room.isTeamRoom)) {
+          // Top score (a tie at the top counts as a win). Team rooms
+          // decide by team total instead (set above).
           final top = onlineScores.values.reduce(max);
           won = _score >= top;
         }
         // The host marks the room finished (best effort only).
         try {
-          final room = await _sync.getRoom(code);
           if (room != null && room.hostUid == _sync.authUid) {
             await _sync.finishMatch(code);
           }
@@ -420,6 +463,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       onlineScores: onlineScores,
       onlineNames: onlineNames,
       onlineRoomCode: _cfg.isOnline ? _cfg.onlineRoomCode : null,
+      onlineTeamScores: onlineTeamScores,
+      onlineTeamByFxUid: onlineTeamByFxUid,
       log: List.of(_log),
     );
     context.go('/results', extra: result);
@@ -715,22 +760,34 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       color: Colors.white10,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 4,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Live scores:',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            for (final e in entries)
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                const Text('Live scores:',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                for (final e in entries)
+                  Text(
+                    '${_liveNames[e.key] ?? e.key}${e.key == myFxUid ? ' (you)' : ''}: ${e.value}',
+                    style: TextStyle(
+                      fontWeight: e.key == myFxUid
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                      color: e.key == myFxUid ? Colors.amber : Colors.white,
+                    ),
+                  ),
+              ],
+            ),
+            if (_isTeamRoom && _liveTeamScores.isNotEmpty) ...[
+              const SizedBox(height: 4),
               Text(
-                '${_liveNames[e.key] ?? e.key}${e.key == myFxUid ? ' (you)' : ''}: ${e.value}',
-                style: TextStyle(
-                  fontWeight: e.key == myFxUid
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                  color: e.key == myFxUid ? Colors.amber : Colors.white,
-                ),
+                'Team A: ${_liveTeamScores['A'] ?? 0}  ·  Team B: ${_liveTeamScores['B'] ?? 0}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
+            ],
           ],
         ),
       ),

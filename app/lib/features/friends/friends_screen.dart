@@ -9,11 +9,15 @@ import 'package:fx_quiz_legends/core/state/app_state.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
-/// Online friends over Firestore, with the local add kept as a labelled
-/// offline fallback. Request flow follows the deployed firestore.rules:
-/// send writes into the recipient's friendRequests + a mirror in your
-/// own; accept writes into your OWN friends subcollection and creates a
-/// reciprocal `accepted` doc in the sender's subcollection.
+/// Online friends over Firestore (v0.4.0): the friends list comes
+/// only from [FriendsService.watchFriends] (the `friends`
+/// subcollection, resolved to each friend's `users` doc). There is no
+/// local-only add path any more — every add goes through
+/// [FriendsService.sendFriendRequest] with an FX UID lookup.
+/// Request flow follows the deployed firestore.rules: send writes
+/// into the recipient's friendRequests + a mirror in your own; accept
+/// writes into your OWN friends subcollection and creates a reciprocal
+/// `accepted` doc in the sender's subcollection.
 class FriendsScreen extends ConsumerStatefulWidget {
   const FriendsScreen({super.key});
 
@@ -23,9 +27,7 @@ class FriendsScreen extends ConsumerStatefulWidget {
 
 class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   final _controller = TextEditingController();
-  final _offlineController = TextEditingController();
   final _nickController = TextEditingController();
-  final _offlineNickController = TextEditingController();
   final _service = FriendsService.instance;
 
   StreamSubscription<List<FriendRequest>>? _reciprocalSub;
@@ -58,9 +60,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
   void dispose() {
     _reciprocalSub?.cancel();
     _controller.dispose();
-    _offlineController.dispose();
     _nickController.dispose();
-    _offlineNickController.dispose();
     super.dispose();
   }
 
@@ -155,8 +155,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       myFxUid: state.profile.fxUid,
       friendFxUid: friend.fxUid,
     );
-    // Keep the local list in sync too (no-op when not stored locally).
-    await state.removeFriend(friend.fxUid);
     if (!mounted) return;
     showFxSnack(context, err ?? 'Friend removed.');
   }
@@ -166,7 +164,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
     final state = ref.watch(appStateProvider);
     final profile = state.profile;
     final signedIn = _service.isSignedIn;
-    final localFriends = profile.friends;
     return FxScaffold(
       title: 'Friends',
       bottomNavIndex: 3,
@@ -186,7 +183,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                           style: TextStyle(fontWeight: FontWeight.bold)),
                       SizedBox(height: 4),
                       Text(
-                        'Online friend requests, real names, levels and online status need a signed-in account. Until then you can still save friends on this device below.',
+                        'Online friend requests, real names, levels and online status need a signed-in account.',
                         style: TextStyle(color: Colors.grey, fontSize: 12),
                       ),
                     ],
@@ -373,112 +370,6 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 },
               ),
             ],
-            const SectionHeader(title: 'Saved on this device only'),
-            const Text(
-              'Offline fallback — friends saved here are stored on this device only, with no online status or requests.',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
-            ),
-            const SizedBox(height: 8),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Add a friend by FX UID (offline)',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _offlineController,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(
-                        labelText: 'FX UID, e.g. FX-7K3M9Q2A',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _offlineNickController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nickname (optional)',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () async {
-                        final uid =
-                            _offlineController.text.trim().toUpperCase();
-                        if (!FxUid.isValid(uid)) {
-                          showFxSnack(context,
-                              'That is not a valid FX UID. Use the format FX-XXXXXXXX without 0, O, 1, I or L.');
-                          return;
-                        }
-                        final err = await state.addFriend(uid,
-                            nickname: _offlineNickController.text);
-                        if (!context.mounted) return;
-                        if (err != null) {
-                          showFxSnack(context, err);
-                        } else {
-                          _offlineController.clear();
-                          _offlineNickController.clear();
-                          showFxSnack(context, 'Friend saved on this device.');
-                        }
-                      },
-                      child: const Text('Save friend on this device'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (localFriends.isEmpty)
-              const EmptyState(
-                icon: Icons.people_outline,
-                title: 'No friends saved on this device',
-                message:
-                    'Friends saved here are only on this device — use the online search above for real friend requests.',
-              )
-            else
-              for (final f in localFriends)
-                Card(
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      child: Text((f.nickname ?? f.fxUid)
-                          .characters
-                          .first
-                          .toUpperCase()),
-                    ),
-                    title: Text(f.nickname ?? f.fxUid),
-                    subtitle: Text(
-                        '${f.fxUid} · added ${f.addedAt.day}/${f.addedAt.month}/${f.addedAt.year}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete),
-                      onPressed: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('Remove friend?'),
-                            content:
-                                Text('Remove ${f.fxUid} from this device?'),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text('Cancel'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: const Text('Remove'),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (confirm == true) {
-                          await state.removeFriend(f.fxUid);
-                        }
-                      },
-                    ),
-                  ),
-                ),
             const SizedBox(height: 8),
             Text(
               'Your FX UID: ${profile.fxUid} — share it from your Profile to let friends add you.',

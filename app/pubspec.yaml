@@ -1,7 +1,7 @@
 name: fx_quiz_legends
 description: "FX Quiz - Legends: premium cross-platform multiplayer quiz and learning game. Flutter + Firebase. Android, iOS, Windows, macOS, Linux."
 publish_to: "none"
-version: 0.3.1+4
+version: 0.4.0+5
 
 environment:
   sdk: ^3.5.0
@@ -14,16 +14,12 @@ dependencies:
   flutter_riverpod: ^2.6.1
   go_router: ^14.6.2
   # Firebase (mobile + macOS/Windows; Linux spike in Phase 0 — see DECISIONS.md)
-  # NOTE (local-first build): Firebase packages are declared but Firebase
-  # is NOT initialised — no google-services files / account are configured.
-  # No code in this build calls Firebase.initializeApp or any Firebase API.
   firebase_core: ^3.8.0
   firebase_auth: ^5.3.3
   cloud_firestore: ^5.5.0
   firebase_storage: ^12.3.6
   firebase_messaging: ^15.1.5
   firebase_remote_config: ^5.2.1
-  firebase_crashlytics: ^4.1.3
   firebase_analytics: ^11.3.3
   firebase_app_check: ^0.3.1+2
   # Google Sign-In (v0.2.0 online version) + sound effects

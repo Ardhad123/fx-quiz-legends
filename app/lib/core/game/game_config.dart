@@ -60,7 +60,7 @@ extension GameModeInfo on GameMode {
         GameMode.private =>
           'Play a private room match. Pass-and-play with a friend on this device, or face a clearly-labelled local bot.',
         GameMode.team =>
-          'Team Battle 5v5 — simulated locally. You play for your team of 4 local bots against 5 local bots. Your answers count for your team.',
+          'Team Battle 5v5 — online rooms play 5v5 with real players, your answers count for your team. Offline play is simulated locally with bots.',
         GameMode.tournament =>
           'Single-elimination bracket of 16. Beat local bot opponents round by round to become champion.',
       };

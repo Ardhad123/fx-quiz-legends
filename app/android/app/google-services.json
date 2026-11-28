@@ -7,6 +7,43 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:437227166502:android:e992aead7578d5d34affe7",
+        "android_client_info": {
+          "package_name": "com.fx.quiz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "437227166502-1nd59euf7f14t3a2vlrd1ds9iu4ta2kn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fx.quiz",
+            "certificate_hash": "f8614fe172782ab0503b92984ab76be66e060eff"
+          }
+        },
+        {
+          "client_id": "437227166502-0b4s9u3fqqnpt7uhfdr31g9955uqs0fa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOnHSp-_8yBRJN7y6UNWRCavMxjerdltY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "437227166502-0b4s9u3fqqnpt7uhfdr31g9955uqs0fa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:437227166502:android:77f7ea447cc430004affe7",
         "android_client_info": {
           "package_name": "com.fxquiz.legends.fx_quiz_legends"

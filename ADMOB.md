@@ -2,11 +2,15 @@
 
 IDs supplied by the user 2026-11-27 (AdMob account):
 
-- **App ID:** `ca-app-pub-4252845026531841~1254616072`
+- **App ID:** `ca-app-pub-4252845026531841~3092325828`
   (in `android/app/src/main/AndroidManifest.xml` as
   `com.google.android.gms.ads.APPLICATION_ID`)
-- **App Open ad unit:** `ca-app-pub-4252845026531841/2275308842`
+  — **changed in v0.4.0** (2026-11-28); the old App ID
+  `ca-app-pub-4252845026531841~1254616072` must not be used any more.
+- **App Open ad unit:** `ca-app-pub-4252845026531841/2340536846`
   (in `lib/core/services/app_open_ad_service.dart` — release builds only)
+  — **changed in v0.4.0** (2026-11-28); the old unit
+  `ca-app-pub-4252845026531841/2275308842` must not be used any more.
 
 ## How it works
 - `google_mobile_ads` package. `AppOpenAdService` initialises the SDK at
@@ -32,7 +36,7 @@ IDs supplied by the user 2026-11-27 (AdMob account):
   `ca-app-pub-3940256099942544/6300978111`.
 - **⚠️ Release unit: THE SAME Google test banner unit for now.**
   No real banner unit ID was ever supplied by the user — only App Open
-  (`.../2275308842`) and Rewarded (`.../2385834530`) units exist. The
+  (`.../2340536846`) and Rewarded (`.../8255208503`) units exist. The
   release constant in `banner_ad_widget.dart` is named
   `_releaseUnitId` and is deliberately set to the test unit, with a
   comment stating it MUST be replaced with the real banner unit ID from
@@ -53,8 +57,9 @@ IDs supplied by the user 2026-11-27 (AdMob account):
   Google Sign-In; unrelated to AdMob, tracked in ONLINE_PLAN.md.
 
 ## Rewarded ads (+20 coins)
-- **Rewarded ad unit:** `ca-app-pub-4252845026531841/2385834530`
-  (supplied by user 2026-11-27). Wired in
+- **Rewarded ad unit:** `ca-app-pub-4252845026531841/8255208503`
+  (supplied by user 2026-11-27, replaced in v0.4.0 2026-11-28; the old unit
+  `ca-app-pub-4252845026531841/2385834530` must not be used any more). Wired in
   `lib/core/services/rewarded_ad_service.dart`; Shop screen has a
   "Watch an ad, get 20 coins" button.
 - Coins are granted ONLY in the SDK's verified `onUserEarnedReward`

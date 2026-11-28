@@ -13,12 +13,17 @@
 /// into the room doc by non-hosts.
 
 /// One player in a room lobby / match.
+///
+/// [team] is 'A' or 'B' in a Team Battle 5v5 room (host-assigned on
+/// join, auto-balanced by join order — see [nextTeamForJoin]); '' for
+/// private rooms, which have no teams.
 class RoomPlayer {
   const RoomPlayer({
     required this.fxUid,
     required this.name,
     this.score = 0,
     this.ready = false,
+    this.team = '',
   });
 
   factory RoomPlayer.fromJson(Map<String, dynamic> j) => RoomPlayer(
@@ -26,19 +31,64 @@ class RoomPlayer {
         name: j['name']?.toString() ?? 'Player',
         score: (j['score'] as num?)?.toInt() ?? 0,
         ready: j['ready'] as bool? ?? false,
+        team: j['team']?.toString() ?? '',
       );
 
   final String fxUid;
   final String name;
   final int score;
   final bool ready;
+  final String team;
+
+  bool get isTeamA => team == 'A';
+  bool get isTeamB => team == 'B';
+  bool get hasTeam => team == 'A' || team == 'B';
 
   Map<String, dynamic> toJson() => {
         'fxUid': fxUid,
         'name': name,
         'score': score,
         'ready': ready,
+        'team': team,
       };
+
+  RoomPlayer copyWith({String? team, bool? ready, int? score}) => RoomPlayer(
+        fxUid: fxUid,
+        name: name,
+        score: score ?? this.score,
+        ready: ready ?? this.ready,
+        team: team ?? this.team,
+      );
+}
+
+/// Team assignment for a joiner, by join order: the team with fewer
+/// players gets the joiner; a tie goes to Team A. Pure — unit-tested.
+String nextTeamForJoin(List<RoomPlayer> players) {
+  final a = players.where((p) => p.team == 'A').length;
+  final b = players.where((p) => p.team == 'B').length;
+  return a <= b ? 'A' : 'B';
+}
+
+/// Sums points per team ('A' / 'B') from submitted answers, using the
+/// room's player list for the fxUid -> team mapping. Answers from a
+/// player with no team (private rooms, or a stale entry) are ignored.
+/// Pure — unit-tested.
+Map<String, int> scoresByTeam(
+  List<RoomAnswer> answers,
+  List<RoomPlayer> players,
+) {
+  final teamOf = <String, String>{
+    for (final p in players)
+      if (p.hasTeam) p.fxUid: p.team,
+  };
+  final scores = <String, int>{'A': 0, 'B': 0};
+  for (final a in answers) {
+    if (a.kind != 'answer') continue;
+    final team = teamOf[a.fxUid];
+    if (team == null) continue;
+    scores[team] = (scores[team] ?? 0) + a.points;
+  }
+  return scores;
 }
 
 /// One doc in `rooms/{code}/answers/{answerId}`.
@@ -98,6 +148,7 @@ class MatchState {
     this.currentQuestion = 0,
     this.questionIds = const [],
     this.scores = const {},
+    this.teamScores = const {'A': 0, 'B': 0},
     this.exists = true,
   });
 
@@ -129,7 +180,22 @@ class MatchState {
       scores: {
         for (final p in players) p.fxUid: p.score,
       },
+      teamScores: _teamScoresFromDoc(data),
     );
+  }
+
+  /// Team totals stored on the room doc when the host writes them
+  /// (currently computed live from the answers stream instead — see
+  /// [scoresByTeam] — so a doc without them reads as 0/0).
+  static Map<String, int> _teamScoresFromDoc(Map<String, dynamic> data) {
+    final raw = data['teamScores'];
+    if (raw is Map) {
+      return {
+        'A': (raw['A'] as num?)?.toInt() ?? 0,
+        'B': (raw['B'] as num?)?.toInt() ?? 0,
+      };
+    }
+    return const {'A': 0, 'B': 0};
   }
 
   final String matchId;
@@ -143,11 +209,32 @@ class MatchState {
   final int currentQuestion;
   final List<String> questionIds;
   final Map<String, int> scores;
+
+  /// Team totals ('A' / 'B') as stored on the room doc, if any.
+  /// Live totals are computed from the answers stream instead — see
+  /// [scoresByTeam] — so prefer that during play.
+  final Map<String, int> teamScores;
   final bool exists;
 
   bool get isLobby => status == 'lobby';
   bool get isPlaying => status == 'playing';
   bool get isFinished => status == 'finished';
+
+  /// True for a Team Battle 5v5 room (mode 'Team Battle 5v5').
+  bool get isTeamRoom => mode == 'Team Battle 5v5';
+
+  /// Players on one team ('A' or 'B'), in join order.
+  List<RoomPlayer> playersInTeam(String team) =>
+      players.where((p) => p.team == team).toList(growable: false);
+
+  /// The team ('A' / 'B') of [fxUid] in this room, or '' when the
+  /// player has no team (private room / not in the room).
+  String teamOf(String fxUid) {
+    for (final p in players) {
+      if (p.fxUid == fxUid) return p.team;
+    }
+    return '';
+  }
 }
 
 abstract class MatchSyncService {

@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
-        android:label="fx_quiz_legends"
+        android:label="FX Quiz - Legends"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -34,7 +34,7 @@
         <!-- AdMob application ID (see ADMOB.md) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-4252845026531841~1254616072" />
+            android:value="ca-app-pub-4252845026531841~3092325828" />
         <!-- Remove the Google Mobile Ads auto-init provider: the SDK is
              initialised from Dart only, after the first frame (see
              app.dart). The provider runs before Flutter and its native

@@ -17,8 +17,11 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// are generated while developing; release builds use the real unit.
 class AppOpenAdService {
   static const String _releaseUnitId =
-      'ca-app-pub-4252845026531841/2275308842';
+      'ca-app-pub-4252845026531841/2340536846';
   static const String _testUnitId = 'ca-app-pub-3940256099942544/3419835294';
+
+  /// Release App Open unit id (v0.4.0). Exposed for tests only.
+  static String get releaseUnitId => _releaseUnitId;
 
   static String get unitId => kReleaseMode ? _releaseUnitId : _testUnitId;
 
