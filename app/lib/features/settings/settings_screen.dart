@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:fx_quiz_legends/core/services/sound_service.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/version.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
@@ -126,10 +127,39 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'FX Quiz - Legends 0.1.0 · Local-first build. No account server is connected; all data stays on this device.',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+            Text(
+              state.firebaseAvailable
+                  ? 'Your profile is saved online under your FX UID.'
+                  : 'Playing local-only — sign in to save your profile online.',
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
               textAlign: TextAlign.center,
+            ),
+            const SectionHeader(title: 'Diagnostics'),
+            Card(
+              child: Column(
+                children: [
+                  ValueListenableBuilder<String>(
+                    valueListenable: AppVersion.labelNotifier,
+                    builder: (context, label, _) => ListTile(
+                      title: const Text('App version'),
+                      subtitle: Text(label),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: const Text('Firebase status'),
+                    subtitle: Text(state.firebaseAvailable
+                        ? 'Connected'
+                        : 'Not available: '
+                            '${state.firebaseInitError ?? 'unknown reason'}'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    title: const Text('FX UID'),
+                    subtitle: SelectableText(state.profile.fxUid),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
           ],

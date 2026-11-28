@@ -6,7 +6,10 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// AdMob App Open ads (see ADMOB.md for the account IDs).
 ///
 /// Behaviour: preloads one App Open ad at startup and shows it when the
-/// app returns to the foreground, at most once a minute. If ads fail to
+/// app returns to the foreground, at most once a minute — and, when
+/// [initialize] is called with `showOnFirstLoad: true`, also shows it
+/// as soon as the first ad finishes loading on launch (so the ad
+/// appears over the first screen, before sign-in). If ads fail to
 /// load (offline, no fill, unsupported platform) the app simply carries
 /// on without them — ads never block play.
 ///
@@ -22,10 +25,19 @@ class AppOpenAdService {
   AppOpenAd? _ad;
   DateTime? _lastShownAt;
   bool _isShowing = false;
+  bool _showOnFirstLoad = false;
+  bool _shownOnFirstLoad = false;
 
   /// Initialise the Mobile Ads SDK and preload the first ad. Android/iOS
   /// only; safe to call on other platforms (no-op).
-  Future<void> initialize() async {
+  ///
+  /// When [showOnFirstLoad] is true, the first ad is shown immediately
+  /// once it finishes loading (one time per launch). That show is
+  /// exempt from the 1-minute resume cooldown only because
+  /// [_lastShownAt] is still null at that point — the cooldown still
+  /// applies to every later resume show.
+  Future<void> initialize({bool showOnFirstLoad = false}) async {
+    _showOnFirstLoad = showOnFirstLoad;
     if (defaultTargetPlatform != TargetPlatform.android &&
         defaultTargetPlatform != TargetPlatform.iOS) {
       return;
@@ -45,12 +57,24 @@ class AppOpenAdService {
         adUnitId: unitId,
         request: const AdRequest(),
         adLoadCallback: AppOpenAdLoadCallback(
-          onAdLoaded: (ad) => _ad = ad,
+          onAdLoaded: _onAdLoaded,
           onAdFailedToLoad: (_) => _ad = null,
         ),
       );
     } catch (_) {
       _ad = null;
+    }
+  }
+
+  void _onAdLoaded(AppOpenAd ad) {
+    _ad = ad;
+    if (_showOnFirstLoad && !_shownOnFirstLoad) {
+      _shownOnFirstLoad = true;
+      try {
+        unawaited(showIfAvailable());
+      } catch (_) {
+        // First-launch show failed — the app carries on without ads.
+      }
     }
   }
 

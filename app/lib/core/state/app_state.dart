@@ -1,14 +1,17 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fx_quiz_legends/core/firebase_status.dart';
 import 'package:fx_quiz_legends/core/game/scoring.dart';
 import 'package:fx_quiz_legends/core/models/profile.dart';
 import 'package:fx_quiz_legends/core/services/auth_service.dart';
 import 'package:fx_quiz_legends/core/services/rewarded_ad_service.dart';
+import 'package:fx_quiz_legends/core/version.dart';
 
 /// Provided via override in main.dart after AppState.load().
 final appStateProvider =
@@ -41,6 +44,11 @@ class AppState extends ChangeNotifier {
   /// True when Firebase was initialised (Android/iOS/Web). False on
   /// unsupported platforms — the app is local-only there.
   bool get firebaseAvailable => authService.isFirebaseAvailable;
+
+  /// Reason Firebase init failed, or null when Firebase is available.
+  /// Read this instead of guessing: it carries the real startup error
+  /// recorded in main.dart (see FirebaseInitStatus).
+  String? get firebaseInitError => FirebaseInitStatus.error;
 
   /// Google account display name / photo, when signed in.
   String? get googleDisplayName => authService.googleDisplayName;
@@ -341,6 +349,35 @@ class AppState extends ChangeNotifier {
     if (clean.isEmpty) return;
     profile.displayName = clean.length > 20 ? clean.substring(0, 20) : clean;
     await _save();
+    if (isSignedIn) await syncProfileToFirestore();
+  }
+
+  /// Best-effort sync of the local profile to the signed-in user's
+  /// Firestore doc (`users/{profile.fxUid}`). Merges the display name,
+  /// stats and equipped items; offline or unsigned-in simply means
+  /// local-only. Never throws.
+  Future<void> syncProfileToFirestore() async {
+    if (!isSignedIn || !firebaseAvailable) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(profile.fxUid)
+          .set(<String, Object?>{
+        'displayName': profile.displayName,
+        'xp': profile.xp,
+        'coins': profile.coins,
+        'rating': profile.rating,
+        'level': Scoring.levelForXp(profile.xp),
+        'equippedAvatar': profile.equippedAvatar,
+        'equippedFrame': profile.equippedFrame,
+        'equippedTitle': profile.equippedTitle,
+        'lastSeen': FieldValue.serverTimestamp(),
+      },
+        SetOptions(merge: true),
+      );
+    } catch (_) {
+      // Offline / unavailable — the local profile stays authoritative.
+    }
   }
 
   // ---- Google sign-in (online) ---------------------------------------
@@ -402,6 +439,7 @@ class AppState extends ChangeNotifier {
       }
       if (changed) await _save();
       notifyListeners();
+      await syncProfileToFirestore();
       return null;
     } catch (e) {
       return _friendlyAuthError(e);
@@ -446,7 +484,7 @@ class AppState extends ChangeNotifier {
   String exportJson() {
     final data = profile.toJson();
     data['exportedAt'] = DateTime.now().toIso8601String();
-    data['appVersion'] = '0.1.0';
+    data['appVersion'] = AppVersion.label;
     data['note'] =
         'Local-only export. FX UID, stats, ledger and settings from this device.';
     return jsonEncode(data);

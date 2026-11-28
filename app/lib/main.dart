@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fx_quiz_legends/app/app.dart';
+import 'package:fx_quiz_legends/core/firebase_status.dart';
 import 'package:fx_quiz_legends/core/services/sound_service.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/version.dart';
 import 'package:fx_quiz_legends/core/widgets/animated.dart';
 import 'package:fx_quiz_legends/firebase_options.dart';
 
@@ -146,6 +148,9 @@ Future<void> main() async {
 }
 
 Future<void> _boot() async {
+  // Real installed version (replaces the compiled-in fallback label).
+  unawaited(AppVersion.load());
+
   // Firebase FIRST, before AppState.load(): AuthService is
   // constructed inside load(), and `Firebase.apps` is empty until
   // the first initializeApp call — initialising here lets session
@@ -186,11 +191,17 @@ Future<void> _boot() async {
 
 /// Attempts Firebase init on supported platforms only. Returns true
 /// when Firebase is usable, false otherwise (local-only mode).
+/// The outcome is recorded in [FirebaseInitStatus] so the UI can show
+/// the real reason instead of a generic "local-only" message.
 Future<bool> _initFirebase() async {
   final supported = kIsWeb ||
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
   if (!supported) {
+    FirebaseInitStatus.available = false;
+    FirebaseInitStatus.error =
+        'Firebase is not supported on $defaultTargetPlatform — '
+        'this build runs local-only.';
     debugPrint(
       'Firebase skipped: $defaultTargetPlatform has no configured '
       'options — running local-only.',
@@ -201,17 +212,32 @@ Future<bool> _initFirebase() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    FirebaseInitStatus.available = true;
+    FirebaseInitStatus.error = null;
+    FirebaseInitStatus.errorCode = null;
     return true;
   } on FirebaseException catch (e) {
     // 'duplicate-app': the native provider (google-services.json /
     // GoogleService-Info.plist) already configured the default app
     // with the same options — that is success, not a failure.
-    if (e.code == 'duplicate-app') return true;
+    if (e.code == 'duplicate-app') {
+      FirebaseInitStatus.available = true;
+      FirebaseInitStatus.error = null;
+      FirebaseInitStatus.errorCode = 'duplicate-app';
+      return true;
+    }
+    FirebaseInitStatus.available = false;
+    FirebaseInitStatus.errorCode = e.code;
+    FirebaseInitStatus.error =
+        'Firebase failed to start (${e.code}): ${e.message ?? e}';
     debugPrint('Firebase init failed (${e.code}) — running local-only.');
     return false;
   } catch (e) {
     // Includes UnsupportedError from firebase_options.dart when a
     // platform is not configured yet (e.g. iOS before registration).
+    FirebaseInitStatus.available = false;
+    FirebaseInitStatus.errorCode = null;
+    FirebaseInitStatus.error = 'Firebase failed to start: $e';
     debugPrint('Firebase init failed — running local-only: $e');
     return false;
   }

@@ -39,7 +39,9 @@ class _FxQuizLegendsAppState extends ConsumerState<FxQuizLegendsApp> {
       unawaited(
         Future.delayed(
           const Duration(seconds: 2),
-          _ads.initialize,
+          // showOnFirstLoad: the first App Open ad shows as soon as it
+          // loads on launch, over the welcome screen — before sign-in.
+          () => _ads.initialize(showOnFirstLoad: true),
         ),
       );
     });

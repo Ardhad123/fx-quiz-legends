@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:fx_quiz_legends/core/services/question_repository.dart';
 import 'package:fx_quiz_legends/core/state/app_state.dart';
+import 'package:fx_quiz_legends/core/version.dart';
+import 'package:fx_quiz_legends/core/widgets/banner_ad_widget.dart';
 import 'package:fx_quiz_legends/core/widgets/common.dart';
 
 /// Home dashboard: level/XP progress, Daily Challenge card, missions
@@ -222,6 +224,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 ),
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: BannerAdWidget(),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: ValueListenableBuilder<String>(
+                valueListenable: AppVersion.labelNotifier,
+                builder: (context, version, _) {
+                  return Text(
+                    '$version · ${p.fxUid} · ${state.firebaseAvailable ? 'Online' : 'Offline'}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  );
+                },
+              ),
+            ),
             const SizedBox(height: 24),
           ],
         ),

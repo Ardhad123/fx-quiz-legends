@@ -149,8 +149,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ? 'Signed in with Google — your profile is saved online '
                       'under your FX UID. Friends, rooms and leaderboards '
                       'use your online profile.'
-                  : 'Member since ${p.createdAt.day}/${p.createdAt.month}/${p.createdAt.year}. '
-                      'Local-only account — no server, no cloud save in this build.',
+                  : state.firebaseAvailable
+                      ? 'Not signed in — sign in above to save your profile '
+                          'online.'
+                      : 'Firebase isn\'t available: '
+                          '${state.firebaseInitError ?? 'unknown reason'}. '
+                          'Playing local-only for now.',
               style: const TextStyle(color: Colors.grey, fontSize: 12),
               textAlign: TextAlign.center,
             ),
@@ -237,11 +241,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 label: const Text('Sign out'),
               ),
             ] else if (!state.firebaseAvailable) ...[
-              const Text(
-                'Google sign-in is not available on this platform — '
-                'this build runs local-only. Your FX UID, stats and '
-                'friends stay on this device.',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+              Text(
+                state.firebaseInitError != null
+                    ? 'Firebase isn\'t available: ${state.firebaseInitError}. '
+                        'Online features need Firebase — your FX UID, stats '
+                        'and friends stay on this device for now.'
+                    : 'Firebase isn\'t available on this device. '
+                        'Online features need Firebase — your FX UID, stats '
+                        'and friends stay on this device for now.',
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
             ] else ...[
               const Text(
@@ -261,13 +269,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       )
                     : const Icon(Icons.login),
                 label: const Text('Sign in with Google'),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Note: Google Sign-In in the APK needs the app SHA-1 '
-                'registered in Firebase — until that step is done, '
-                'sign-in may fail on Android.',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
               ),
             ],
           ],
