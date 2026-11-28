@@ -1,4 +1,7 @@
 name: FX Quiz - Legends CI
+# Android-only CI (v0.4.0): the user asked for Android builds only —
+# no iOS, no Windows/macOS/Linux desktop builds. The build-ios and
+# build-desktop jobs were removed entirely.
 on:
   push:
     branches: [main]
@@ -42,64 +45,3 @@ jobs:
         with:
           name: fx-quiz-legends-android-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
-
-  build-ios:
-    # iOS needs macOS + Xcode — cannot run on Linux or a phone.
-    needs: analyze-test
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-      - run: flutter pub get
-        working-directory: app
-      - run: flutter build ios --release --no-codesign
-        working-directory: app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fx-quiz-legends-ios-app
-          path: app/build/ios/iphoneos/Runner.app
-
-  build-desktop:
-    needs: analyze-test
-    strategy:
-      matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-      # flutter_secure_storage_linux needs libsecret-1 dev headers, the
-      # Linux Flutter engine needs GTK 3 dev headers, and audioplayers'
-      # Linux plugin needs GStreamer dev headers (Linux only).
-      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev libgtk-3-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
-        if: matrix.os == 'ubuntu-latest'
-      - run: flutter pub get
-        working-directory: app
-      - run: flutter build windows --release
-        if: matrix.os == 'windows-latest'
-        working-directory: app
-      - run: flutter build macos --release
-        if: matrix.os == 'macos-latest'
-        working-directory: app
-      - run: flutter build linux --release
-        if: matrix.os == 'ubuntu-latest'
-        working-directory: app
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'windows-latest'
-        with:
-          name: fx-quiz-legends-windows
-          path: app/build/windows/x64/runner/Release/
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'macos-latest'
-        with:
-          name: fx-quiz-legends-macos-app
-          path: app/build/macos/Build/Products/Release/fx_quiz_legends.app
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          name: fx-quiz-legends-linux-bundle
-          path: app/build/linux/x64/release/bundle/
