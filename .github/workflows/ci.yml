@@ -1,47 +1,101 @@
+
 name: FX Quiz - Legends CI
-# Android-only CI (v0.4.0): the user asked for Android builds only —
-# no iOS, no Windows/macOS/Linux desktop builds. The build-ios and
-# build-desktop jobs were removed entirely.
+
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   analyze-test:
+    name: Analyze and Test
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
-      - run: flutter pub get
+
+      - name: Install dependencies
         working-directory: app
-      - run: flutter analyze --no-fatal-infos
+        run: flutter pub get
+
+      - name: Analyze
         working-directory: app
-      - run: flutter test
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
         working-directory: app
+        run: flutter test
 
   build-android:
+    name: Build Signed Android APK
     needs: analyze-test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.1'
-      - run: flutter pub get
+
+      - name: Restore release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          mkdir -p app/android/app
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/android/app/fxquiz-release.jks
+          test -s app/android/app/fxquiz-release.jks
+          chmod 600 app/android/app/fxquiz-release.jks
+
+      - name: Create signing properties
+        env:
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          test -n "$STORE_PASSWORD"
+          test -n "$KEY_PASSWORD"
+          test -n "$KEY_ALIAS"
+
+          cat > app/android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=fxquiz-release.jks
+          EOF
+
+      - name: Install Flutter dependencies
         working-directory: app
-      - run: flutter build apk --release
+        run: flutter pub get
+
+      - name: Build release APK
         working-directory: app
-      # Print the SHA-1 of the fixed debug keystore committed in the repo
-      # (app/android/debug.keystore) — the APK is signed with it, so this
-      # fingerprint is stable across runs. Register it in Firebase
-      # (project fx-quiz-legends → Android app → SHA certificate
-      # fingerprints) to enable Google Sign-In in the APK.
-      - name: Print debug keystore SHA-1 (for Firebase Google Sign-In)
-        run: keytool -list -v -keystore app/android/debug.keystore -alias androiddebugkey -storepass android -keypass android 2>/dev/null | grep -A1 SHA1
-      - uses: actions/upload-artifact@v4
+        run: flutter build apk --release
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs app/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
         with:
-          name: fx-quiz-legends-android-apk
+          name: FX-Quiz-Legends-Release-APK
           path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
