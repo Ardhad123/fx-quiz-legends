@@ -42,6 +42,7 @@ class TimelineScreen extends ConsumerWidget {
         : p.history.reduce((a, b) => a.score >= b.score ? a : b);
     return FxScaffold(
       title: 'Career Timeline',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

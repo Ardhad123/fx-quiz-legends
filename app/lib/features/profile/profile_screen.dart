@@ -166,8 +166,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   /// Google account section: signed-in state (name/photo, FX UID,
   /// Sign out) or a "Sign in with Google" button when signed out.
-  Widget _accountCard(
-      BuildContext context, WidgetRef ref, AppState state) {
+  Widget _accountCard(BuildContext context, WidgetRef ref, AppState state) {
     final signedIn = state.isSignedIn;
     final photoUrl = state.googlePhotoUrl;
     final googleName = state.googleDisplayName;
@@ -187,8 +186,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     backgroundColor: Colors.red.shade900,
                     child: photoUrl == null
                         ? Text(
-                            (googleName ?? state.profile.displayName)
-                                    .isEmpty
+                            (googleName ?? state.profile.displayName).isEmpty
                                 ? '?'
                                 : (googleName ?? state.profile.displayName)[0]
                                     .toUpperCase(),
@@ -209,8 +207,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const Text(
                           'Signed in with Google',
-                          style:
-                              TextStyle(color: Colors.green, fontSize: 13),
+                          style: TextStyle(color: Colors.green, fontSize: 13),
                         ),
                         SelectableText(
                           state.profile.fxUid,
@@ -312,7 +309,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           leading: Icon(icon),
           title: Text(label),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.go(route),
+          onTap: () => context.push(route),
         ),
       ),
     );

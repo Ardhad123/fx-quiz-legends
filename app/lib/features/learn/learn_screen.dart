@@ -44,6 +44,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   Widget build(BuildContext context) {
     return FxScaffold(
       title: 'Learn & Revision',
+      showBack: true,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(

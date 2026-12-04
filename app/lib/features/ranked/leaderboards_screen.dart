@@ -20,6 +20,7 @@ class LeaderboardsScreen extends ConsumerWidget {
       length: 2,
       child: FxScaffold(
         title: 'Leaderboards',
+        showBack: true,
         body: Column(
           children: [
             const TabBar(

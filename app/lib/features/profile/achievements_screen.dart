@@ -17,6 +17,7 @@ class AchievementsScreen extends ConsumerWidget {
     final unlocked = p.unlockedAchievements.length;
     return FxScaffold(
       title: 'Achievements',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

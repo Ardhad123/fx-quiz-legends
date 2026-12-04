@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'package:fx_quiz_legends/core/services/admob_initializer.dart';
+
 /// AdMob Rewarded ads: watch an ad, earn 20 coins (see ADMOB.md).
 ///
 /// The 20 coins are granted ONLY inside the SDK's verified
@@ -16,8 +18,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 class RewardedAdService {
   static const int rewardCoins = 20;
 
-  static const String _releaseUnitId =
-      'ca-app-pub-4252845026531841/8255208503';
+  static const String _releaseUnitId = 'ca-app-pub-4252845026531841/8255208503';
   static const String _testUnitId = 'ca-app-pub-3940256099942544/5224354917';
 
   /// Release rewarded unit id (v0.4.0). Exposed for tests only.
@@ -34,11 +35,15 @@ class RewardedAdService {
 
   /// Preload a rewarded ad. Android/iOS only; safe to call elsewhere.
   Future<void> initialize() async {
-    if (defaultTargetPlatform != TargetPlatform.android &&
-        defaultTargetPlatform != TargetPlatform.iOS) {
+    if (!AdMobInitializer.isSupportedPlatform) {
       return;
     }
-    await load();
+    try {
+      await AdMobInitializer.ensureInitialized();
+      await load();
+    } catch (_) {
+      // Ads unavailable — the app works without them.
+    }
   }
 
   Future<void> load() async {

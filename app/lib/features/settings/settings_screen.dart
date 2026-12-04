@@ -23,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final s = state.profile.settings;
     return FxScaffold(
       title: 'Settings',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

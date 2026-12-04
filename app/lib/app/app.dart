@@ -22,6 +22,7 @@ class FxQuizLegendsApp extends ConsumerStatefulWidget {
 class _FxQuizLegendsAppState extends ConsumerState<FxQuizLegendsApp> {
   final AppOpenAdService _ads = AppOpenAdService();
   late final AppLifecycleListener _lifecycleListener;
+  Timer? _adInitTimer;
 
   @override
   void initState() {
@@ -36,19 +37,19 @@ class _FxQuizLegendsAppState extends ConsumerState<FxQuizLegendsApp> {
     // crash on launch. Ads are non-essential; if init fails, the app
     // simply plays without ads.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        Future.delayed(
-          const Duration(seconds: 2),
-          // showOnFirstLoad: the first App Open ad shows as soon as it
-          // loads on launch, over the welcome screen — before sign-in.
-          () => _ads.initialize(showOnFirstLoad: true),
-        ),
+      if (!mounted) return;
+      _adInitTimer = Timer(
+        const Duration(seconds: 2),
+        // showOnFirstLoad: the first App Open ad shows as soon as it
+        // loads on launch, over the welcome screen — before sign-in.
+        () => _ads.initialize(showOnFirstLoad: true),
       );
     });
   }
 
   @override
   void dispose() {
+    _adInitTimer?.cancel();
     _lifecycleListener.dispose();
     super.dispose();
   }

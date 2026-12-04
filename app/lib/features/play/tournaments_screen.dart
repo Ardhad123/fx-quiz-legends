@@ -42,6 +42,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
     final inBracket = pairings.contains(state.profile.displayName);
     return FxScaffold(
       title: 'Tournaments',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

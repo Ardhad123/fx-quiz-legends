@@ -34,23 +34,13 @@ IDs supplied by the user 2026-11-27 (AdMob account):
   adaptive size for the current orientation.
 - **Debug unit:** Google's official test banner
   `ca-app-pub-3940256099942544/6300978111`.
-- **⚠️ Release unit: THE SAME Google test banner unit for now.**
-  No real banner unit ID was ever supplied by the user — only App Open
-  (`.../2340536846`) and Rewarded (`.../8255208503`) units exist. The
-  release constant in `banner_ad_widget.dart` is named
-  `_releaseUnitId` and is deliberately set to the test unit, with a
-  comment stating it MUST be replaced with the real banner unit ID from
-  the AdMob account. Until that happens the Home banner serves test ads
-  and earns no revenue.
+- **Release unit:** `ca-app-pub-4252845026531841/8897867021`
+  (in `lib/core/widgets/banner_ad_widget.dart` — release builds only).
 - A banner that fails to load renders nothing (`SizedBox.shrink`) — no
-  gap, no crash. The widget initialises the Mobile Ads SDK itself if
-  needed (idempotent), still after the first frame, never during launch.
+  gap, no crash. The widget uses `AdMobInitializer.ensureInitialized()`
+  after the first frame, never during launch.
 
 ## Still needed
-- **Real banner unit ID** from the AdMob account — create a banner ad
-  unit, then replace `_releaseUnitId` in
-  `lib/core/widgets/banner_ad_widget.dart` (currently the Google test
-  unit; see "Banner ads" above).
 - iOS: the App ID also belongs in `ios/Runner/Info.plist` as
   `GADApplicationIdentifier` when the iOS build is wired up.
 - A release keystore SHA-1 must be registered in the Firebase project for

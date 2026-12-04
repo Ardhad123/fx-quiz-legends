@@ -68,9 +68,9 @@ class PlayHubScreen extends StatelessWidget {
             } else if (mode == GameMode.ranked) {
               context.go('/ranked');
             } else if (mode == GameMode.private) {
-              context.go('/rooms');
+              context.push('/rooms');
             } else if (mode == GameMode.tournament) {
-              context.go('/tournaments');
+              context.push('/tournaments');
             } else if (mode == GameMode.team) {
               _showRulesAndStart(context, mode);
             } else {

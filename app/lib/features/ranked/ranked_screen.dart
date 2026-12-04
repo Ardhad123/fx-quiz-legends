@@ -120,7 +120,7 @@ class RankedScreen extends ConsumerWidget {
                 ),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () => context.go('/leaderboards'),
+              onPressed: () => context.push('/leaderboards'),
               child: const Text('View local leaderboard'),
             ),
             const SizedBox(height: 16),

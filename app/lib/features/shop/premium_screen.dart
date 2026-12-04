@@ -17,6 +17,7 @@ class PremiumScreen extends ConsumerWidget {
     final entries = p.ledger.reversed.take(20).toList();
     return FxScaffold(
       title: 'Coins & Premium',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

@@ -300,8 +300,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: i < members.length
                     ? JoinPop(
-                        key: ValueKey(
-                            'team$team:${members[i].fxUid}'),
+                        key: ValueKey('team$team:${members[i].fxUid}'),
                         child: Card(
                           child: ListTile(
                             leading: Icon(
@@ -314,9 +313,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
                             ),
                             title: Text(
                               members[i].name +
-                                  (members[i].fxUid == myFxUid
-                                      ? ' (you)'
-                                      : ''),
+                                  (members[i].fxUid == myFxUid ? ' (you)' : ''),
                               overflow: TextOverflow.ellipsis,
                             ),
                             subtitle: Text(members[i].fxUid),
@@ -356,6 +353,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
     }
     return FxScaffold(
       title: 'Private Rooms',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -571,8 +569,7 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              onPressed:
-                  _busy ? null : () => _createOnlineRoom(team: true),
+              onPressed: _busy ? null : () => _createOnlineRoom(team: true),
               icon: const Icon(Icons.groups),
               label: const Text('Create Team Battle 5v5 room'),
             ),
@@ -623,10 +620,15 @@ class _RoomsScreenState extends ConsumerState<RoomsScreen> {
   Widget _buildLobby(String myFxUid) {
     final code = _onlineCode!;
     return PopScope(
-      onPopInvokedWithResult: (_, __) =>
-          unawaited(_cleanupLobbySilently()),
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        unawaited(_exitLobby());
+      },
       child: FxScaffold(
         title: 'Room $code',
+        showBack: true,
+        onBack: () => unawaited(_exitLobby()),
         body: StreamBuilder<MatchState>(
           stream: _sync.watchRoom(code),
           builder: (context, snapshot) {

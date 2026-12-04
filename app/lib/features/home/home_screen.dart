@@ -48,7 +48,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.settings),
-          onPressed: () => context.go('/settings'),
+          onPressed: () => context.push('/settings'),
         ),
       ],
       body: SingleChildScrollView(
@@ -151,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ? 'Completed today — come back tomorrow.'
                       : '10 questions, once-per-day bonus: +50 XP, +50 coins.'),
                   trailing: ElevatedButton(
-                    onPressed: () => context.go('/play/daily'),
+                    onPressed: () => context.push('/play/daily'),
                     child: Text(state.dailyDoneToday ? 'Replay' : 'Play'),
                   ),
                 ),

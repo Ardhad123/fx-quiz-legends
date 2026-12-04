@@ -79,6 +79,21 @@ class AuthService with WidgetsBindingObserver {
   String? _trackedFxUid;
 
   bool _googleInitialized = false;
+  Future<void>? _googleInitFuture;
+
+  Future<void> _ensureGoogleInitialized() {
+    if (_googleInitialized) return Future<void>.value();
+    final inFlight = _googleInitFuture;
+    if (inFlight != null) return inFlight;
+    final future = GoogleSignIn.instance.initialize().then((_) {
+      _googleInitialized = true;
+    }).catchError((Object error, StackTrace stack) {
+      _googleInitFuture = null;
+      Error.throwWithStackTrace(error, stack);
+    });
+    _googleInitFuture = future;
+    return future;
+  }
 
   FirebaseAuth get _auth => FirebaseAuth.instance;
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
@@ -136,8 +151,7 @@ class AuthService with WidgetsBindingObserver {
       String? claimedFxUid;
       // Fast path: the local FX UID doc is ours.
       try {
-        final snap =
-            await _firestore.collection('users').doc(localFxUid).get();
+        final snap = await _firestore.collection('users').doc(localFxUid).get();
         if (snap.exists && snap.data()?['uid'] == user.uid) {
           claimedFxUid = localFxUid;
         }
@@ -192,12 +206,11 @@ class AuthService with WidgetsBindingObserver {
         'running local-only.',
       );
     }
-    if (!_googleInitialized) {
-      // Throws on misconfiguration (e.g. Android without the debug
-      // SHA-1 registered in Firebase, or Web without a client id):
-      // surfaced to the caller as a sign-in error, never a crash.
-      await GoogleSignIn.instance.initialize();
-      _googleInitialized = true;
+    await _ensureGoogleInitialized();
+    if (!GoogleSignIn.instance.supportsAuthenticate()) {
+      throw StateError(
+        'Google sign-in is not supported on this platform.',
+      );
     }
     GoogleSignInAccount account;
     try {
@@ -207,7 +220,7 @@ class AuthService with WidgetsBindingObserver {
       rethrow;
     }
     final idToken = account.authentication.idToken;
-    if (idToken == null) {
+    if (idToken == null || idToken.isEmpty) {
       throw StateError('Google sign-in returned no ID token.');
     }
     final credential = GoogleAuthProvider.credential(idToken: idToken);
@@ -217,21 +230,62 @@ class AuthService with WidgetsBindingObserver {
       throw StateError('Firebase sign-in did not return a user.');
     }
     final googleName = account.displayName ?? user.displayName;
-    final claimedFxUid = await _claimFxUid(
-      authUid: user.uid,
-      preferredFxUid: localProfile.fxUid,
-      googleName: googleName,
-      googlePhotoUrl: account.photoUrl ?? user.photoURL,
-      localProfile: localProfile,
-    );
+    final googlePhotoUrl = account.photoUrl ?? user.photoURL;
+    // Reuse an existing Firestore profile for this Auth UID if one already
+    // exists (e.g., after signing out, clearing local storage, or switching
+    // devices) instead of creating a duplicate users/{fxUid} document.
+    final existingFxUid = await _findFxUidForAuthUid(user.uid);
+    final claimedFxUid = existingFxUid != null
+        ? await _refreshExistingUserDoc(
+            fxUid: existingFxUid,
+            googleName: googleName,
+            googlePhotoUrl: googlePhotoUrl,
+            localProfile: localProfile,
+          )
+        : await _claimFxUid(
+            authUid: user.uid,
+            preferredFxUid: localProfile.fxUid,
+            googleName: googleName,
+            googlePhotoUrl: googlePhotoUrl,
+            localProfile: localProfile,
+          );
     _trackedFxUid = claimedFxUid;
     unawaited(markOnline(claimedFxUid));
     return AuthSession(
       firebaseUid: user.uid,
       fxUid: claimedFxUid,
       displayName: googleName,
-      photoUrl: account.photoUrl ?? user.photoURL,
+      photoUrl: googlePhotoUrl,
     );
+  }
+
+  Future<String> _refreshExistingUserDoc({
+    required String fxUid,
+    required String? googleName,
+    required String? googlePhotoUrl,
+    required Profile localProfile,
+  }) async {
+    try {
+      final ref = _firestore.collection('users').doc(fxUid);
+      final snap = await ref.get();
+      final existingName =
+          (snap.data()?['displayName'] as String?)?.trim() ?? '';
+      final fallbackName = googleName?.trim().isNotEmpty == true
+          ? googleName!.trim()
+          : localProfile.displayName;
+      final updates = <String, Object?>{
+        'photoUrl': googlePhotoUrl,
+        'online': true,
+        'lastSeen': FieldValue.serverTimestamp(),
+      };
+      if (existingName.isEmpty || existingName == 'Player') {
+        updates['displayName'] = fallbackName;
+      }
+      await ref.update(updates);
+    } catch (_) {
+      // Best-effort refresh — existing profile remains intact.
+    }
+    return fxUid;
   }
 
   /// Claims a `users/{fxUid}` doc for [authUid] in a transaction.
@@ -253,29 +307,36 @@ class AuthService with WidgetsBindingObserver {
         if (!snap.exists) {
           // Create — allowed by the rules when uid == auth.uid and
           // the doc id equals fxUid. Migrates the local profile.
-          tx.set(ref, _userDocData(
-            authUid: authUid,
-            fxUid: candidate,
-            displayName: googleName?.trim().isNotEmpty == true
-                ? googleName!.trim()
-                : localProfile.displayName,
-            photoUrl: googlePhotoUrl,
-            profile: localProfile,
-            isNew: true,
-          ));
+          tx.set(
+              ref,
+              _userDocData(
+                authUid: authUid,
+                fxUid: candidate,
+                displayName: googleName?.trim().isNotEmpty == true
+                    ? googleName!.trim()
+                    : localProfile.displayName,
+                photoUrl: googlePhotoUrl,
+                profile: localProfile,
+                isNew: true,
+              ));
           return true;
         }
         if (snap.data()?['uid'] == authUid) {
-          // Already ours (re-sign-in): refresh name/photo/presence
-          // only — stored stats stay as they are.
-          tx.update(ref, <String, Object?>{
-            'displayName': googleName?.trim().isNotEmpty == true
-                ? googleName!.trim()
-                : localProfile.displayName,
+          // Already ours (re-sign-in): preserve existing custom name
+          // and stored stats; refresh photo/presence.
+          final existingName =
+              (snap.data()?['displayName'] as String?)?.trim() ?? '';
+          final updates = <String, Object?>{
             'photoUrl': googlePhotoUrl,
             'online': true,
             'lastSeen': FieldValue.serverTimestamp(),
-          });
+          };
+          if (existingName.isEmpty || existingName == 'Player') {
+            updates['displayName'] = googleName?.trim().isNotEmpty == true
+                ? googleName!.trim()
+                : localProfile.displayName;
+          }
+          tx.update(ref, updates);
           return true;
         }
         return false; // Taken by another Auth uid — try a new UID.
@@ -324,8 +385,7 @@ class AuthService with WidgetsBindingObserver {
   static String _generateFxUid([Random? random]) {
     const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
     final r = random ?? Random.secure();
-    final body =
-        List.generate(8, (_) => chars[r.nextInt(chars.length)]).join();
+    final body = List.generate(8, (_) => chars[r.nextInt(chars.length)]).join();
     final uid = 'FX-$body';
     assert(FxUid.isValid(uid));
     return uid;
@@ -346,6 +406,7 @@ class AuthService with WidgetsBindingObserver {
       // Local-only fallback: the Firebase session may already be gone.
     }
     try {
+      await _ensureGoogleInitialized();
       await GoogleSignIn.instance.signOut();
     } catch (_) {
       // Google session may never have started on this platform.

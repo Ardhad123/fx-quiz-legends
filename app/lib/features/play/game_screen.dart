@@ -58,6 +58,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   int? _selected;
   bool _answered = false;
   bool _finishing = false;
+  bool _quitDialogOpen = false;
   double _confidence = 1.5; // default Medium
   int _cluesRevealed = 0;
   final List<AnswerLog> _log = [];
@@ -123,12 +124,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         _answersSub = _sync.watchAnswers(code).listen((answers) {
           if (!mounted) return;
           setState(() {
-            _liveScores =
-                FirestoreMatchSyncService.scoresFromAnswers(answers);
+            _liveScores = FirestoreMatchSyncService.scoresFromAnswers(answers);
             if (_isTeamRoom) {
               _liveTeamScores =
-                  FirestoreMatchSyncService.scoresByTeam(answers,
-                      room.players);
+                  FirestoreMatchSyncService.scoresByTeam(answers, room.players);
             }
             for (final a in answers) {
               if (a.displayName.isNotEmpty) {
@@ -360,8 +359,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         }
         try {
           final answers = await _sync.fetchAnswers(code);
-          onlineScores =
-              FirestoreMatchSyncService.scoresFromAnswers(answers);
+          onlineScores = FirestoreMatchSyncService.scoresFromAnswers(answers);
           onlineNames = {
             for (final a in answers)
               if (a.displayName.isNotEmpty) a.fxUid: a.displayName,
@@ -379,8 +377,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             final myTeam = room.teamOf(myFxUid);
             if (myTeam == 'A' || myTeam == 'B') {
               teamScore = onlineTeamScores[myTeam] ?? 0;
-              oppTeamScore =
-                  onlineTeamScores[myTeam == 'A' ? 'B' : 'A'] ?? 0;
+              oppTeamScore = onlineTeamScores[myTeam == 'A' ? 'B' : 'A'] ?? 0;
               won = teamScore >= oppTeamScore;
             }
           }
@@ -391,8 +388,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         onlineScores.putIfAbsent(myFxUid, () => _score);
         onlineNames ??= <String, String>{};
         onlineNames.putIfAbsent(myFxUid, () => state.profile.displayName);
-        if (onlineScores.isNotEmpty &&
-            !(room != null && room.isTeamRoom)) {
+        if (onlineScores.isNotEmpty && !(room != null && room.isTeamRoom)) {
           // Top score (a tie at the top counts as a win). Team rooms
           // decide by team total instead (set above).
           final top = onlineScores.values.reduce(max);
@@ -467,7 +463,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       onlineTeamByFxUid: onlineTeamByFxUid,
       log: List.of(_log),
     );
-    context.go('/results', extra: result);
+    context.pushReplacement('/results', extra: result);
   }
 
   @override
@@ -482,269 +478,285 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     if (_loading) {
       return const FxScaffold(
         title: 'Loading…',
+        showBack: true,
         body: Center(child: CircularProgressIndicator()),
       );
     }
     if (_loadError != null || _questions.isEmpty) {
       return FxScaffold(
         title: _cfg.mode.label,
+        showBack: true,
         body: EmptyState(
           icon: Icons.error_outline,
           title: 'No questions available',
           message: _loadError ??
               'No questions match this category and difficulty. Try another combination.',
           actionLabel: 'Back to Play',
-          onAction: () => context.go('/play'),
+          onAction: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/play');
+            }
+          },
         ),
       );
     }
     final progress = (_index + (_answered ? 1 : 0)) / _questions.length;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_cfg.mode.label),
-        leading: IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () => _confirmQuit(context),
-        ),
-      ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF0B0B0D), Color(0xFF1A0508), Color(0xFF0B0B0D)],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _confirmQuit(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_cfg.mode.label),
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => _confirmQuit(context),
           ),
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: Colors.white12,
-                  color: FxTheme.crimson,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Q ${_index + 1}/${_questions.length}',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('Score: $_score',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    if (_cfg.mode == GameMode.endless ||
-                        _cfg.mode == GameMode.survival ||
-                        _cfg.mode == GameMode.boss)
-                      Text('Lives: $_lives/3',
-                          style: const TextStyle(color: FxTheme.crimson)),
-                    if (_secondsTotal > 0)
-                      Text('Time: $_secondsLeft s',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color:
-                                _secondsLeft <= 3 ? Colors.red : Colors.white,
-                          )),
-                  ],
-                ),
-                if (_cfg.isOnline && _liveScores.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  _onlineScoreboard(),
-                ],
-                if (_cfg.mode == GameMode.boss) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Text('Boss HP  '),
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: _bossHp / 100,
-                          backgroundColor: Colors.white12,
-                          color: Colors.red,
-                          minHeight: 10,
-                        ),
-                      ),
-                      Text('  $_bossHp%'),
-                    ],
-                  ),
-                ],
-                if (_cfg.mode == GameMode.mystery) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Clues revealed: $_cluesRevealed/3 — answer now for x${_mysteryMultiplier.toStringAsFixed(0)} points',
-                    style: const TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 4),
-                  if (_cluesRevealed < 3 && !_answered)
-                    OutlinedButton(
-                      onPressed: () => setState(() => _cluesRevealed += 1),
-                      child: const Text('Reveal next clue'),
-                    ),
-                  for (var i = 0; i < _cluesRevealed; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text('Clue ${i + 1}: ${_q.clues[i]}',
-                          style: const TextStyle(color: Colors.amber)),
-                    ),
-                ],
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Chip(label: Text(_q.category)),
-                            const SizedBox(width: 8),
-                            Chip(label: Text(_q.difficulty.label)),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _q.question,
-                          style: const TextStyle(
-                              fontSize: 20, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_cfg.mode == GameMode.confidence && !_answered) ...[
-                  const Text('How confident are you?',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      _confidenceChip('Low · x1', 1.0),
-                      const SizedBox(width: 8),
-                      _confidenceChip('Medium · x1.5', 1.5),
-                      const SizedBox(width: 8),
-                      _confidenceChip('High · x2', 2.0),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'No wagering: a wrong answer scores 0, it never takes points away.',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0B0B0D), Color(0xFF1A0508), Color(0xFF0B0B0D)],
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.white12,
+                    color: FxTheme.crimson,
                   ),
                   const SizedBox(height: 12),
-                ],
-                ..._q.options.asMap().entries.map((entry) {
-                  final i = entry.key;
-                  final text = entry.value;
-                  Color? bg;
-                  if (_answered) {
-                    if (i == _q.correctIndex) bg = Colors.green.shade800;
-                    if (i == _selected && i != _q.correctIndex) {
-                      bg = Colors.red.shade800;
-                    }
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: AnswerFeedback(
-                      state: !_answered
-                          ? null
-                          : i == _q.correctIndex
-                              ? true
-                              : i == _selected
-                                  ? false
-                                  : null,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: bg ?? FxTheme.surface,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 16, horizontal: 16),
-                          alignment: Alignment.centerLeft,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Q ${_index + 1}/${_questions.length}',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text('Score: $_score',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      if (_cfg.mode == GameMode.endless ||
+                          _cfg.mode == GameMode.survival ||
+                          _cfg.mode == GameMode.boss)
+                        Text('Lives: $_lives/3',
+                            style: const TextStyle(color: FxTheme.crimson)),
+                      if (_secondsTotal > 0)
+                        Text('Time: $_secondsLeft s',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color:
+                                  _secondsLeft <= 3 ? Colors.red : Colors.white,
+                            )),
+                    ],
+                  ),
+                  if (_cfg.isOnline && _liveScores.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    _onlineScoreboard(),
+                  ],
+                  if (_cfg.mode == GameMode.boss) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Text('Boss HP  '),
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: _bossHp / 100,
+                            backgroundColor: Colors.white12,
+                            color: Colors.red,
+                            minHeight: 10,
+                          ),
                         ),
-                        onPressed: _answered ? null : () => _answer(i),
-                        child:
-                            Text(text, style: const TextStyle(fontSize: 16)),
-                      ),
+                        Text('  $_bossHp%'),
+                      ],
                     ),
-                  );
-                }),
-                if (_answered && _cfg.mode == GameMode.learn) ...[
+                  ],
+                  if (_cfg.mode == GameMode.mystery) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Clues revealed: $_cluesRevealed/3 — answer now for x${_mysteryMultiplier.toStringAsFixed(0)} points',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(height: 4),
+                    if (_cluesRevealed < 3 && !_answered)
+                      OutlinedButton(
+                        onPressed: () => setState(() => _cluesRevealed += 1),
+                        child: const Text('Reveal next clue'),
+                      ),
+                    for (var i = 0; i < _cluesRevealed; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text('Clue ${i + 1}: ${_q.clues[i]}',
+                            style: const TextStyle(color: Colors.amber)),
+                      ),
+                  ],
+                  const SizedBox(height: 16),
                   Card(
-                    color: Colors.white10,
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            _selected == _q.correctIndex
-                                ? 'Correct!'
-                                : _selected == -1
-                                    ? 'No answer given. Correct answer: ${_q.correctAnswer}'
-                                    : 'Not quite. Correct answer: ${_q.correctAnswer}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          Row(
+                            children: [
+                              Chip(label: Text(_q.category)),
+                              const SizedBox(width: 8),
+                              Chip(label: Text(_q.difficulty.label)),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(_q.explanation),
+                          const SizedBox(height: 12),
+                          Text(
+                            _q.question,
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.w600),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          await ref
-                              .read(appStateProvider)
-                              .toggleBookmark(_q.id);
-                          if (mounted) setState(() {});
-                        },
-                        icon: Icon(
-                          ref.watch(appStateProvider).isBookmarked(_q.id)
-                              ? Icons.bookmark
-                              : Icons.bookmark_border,
-                        ),
-                        label: Text(
-                          ref.watch(appStateProvider).isBookmarked(_q.id)
-                              ? 'Bookmarked'
-                              : 'Bookmark',
-                        ),
-                      ),
-                      const Spacer(),
-                      ElevatedButton(
-                        onPressed: _next,
-                        child: Text(
-                          _index + 1 >= _questions.length
-                              ? 'See results'
-                              : 'Next question',
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (_answered && _cfg.mode != GameMode.learn)
-                  Center(
-                    child: Text(
-                      _selected == _q.correctIndex
-                          ? 'Correct! +${_log.last.points} pts'
-                          : _selected == -1
-                              ? 'Time up! Answer: ${_q.correctAnswer}'
-                              : 'Wrong. Answer: ${_q.correctAnswer}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                  const SizedBox(height: 12),
+                  if (_cfg.mode == GameMode.confidence && !_answered) ...[
+                    const Text('How confident are you?',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _confidenceChip('Low · x1', 1.0),
+                        const SizedBox(width: 8),
+                        _confidenceChip('Medium · x1.5', 1.5),
+                        const SizedBox(width: 8),
+                        _confidenceChip('High · x2', 2.0),
+                      ],
                     ),
-                  ),
-                if (_cfg.mode == GameMode.daily &&
-                    ref.watch(appStateProvider).dailyDoneToday)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 12),
-                    child: Text(
-                      'Daily Challenge already completed today — you can still play, but the bonus reward is once per day.',
+                    const SizedBox(height: 4),
+                    const Text(
+                      'No wagering: a wrong answer scores 0, it never takes points away.',
                       style: TextStyle(color: Colors.grey, fontSize: 12),
-                      textAlign: TextAlign.center,
                     ),
-                  ),
-              ],
+                    const SizedBox(height: 12),
+                  ],
+                  ..._q.options.asMap().entries.map((entry) {
+                    final i = entry.key;
+                    final text = entry.value;
+                    Color? bg;
+                    if (_answered) {
+                      if (i == _q.correctIndex) bg = Colors.green.shade800;
+                      if (i == _selected && i != _q.correctIndex) {
+                        bg = Colors.red.shade800;
+                      }
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: AnswerFeedback(
+                        state: !_answered
+                            ? null
+                            : i == _q.correctIndex
+                                ? true
+                                : i == _selected
+                                    ? false
+                                    : null,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: bg ?? FxTheme.surface,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 16, horizontal: 16),
+                            alignment: Alignment.centerLeft,
+                          ),
+                          onPressed: _answered ? null : () => _answer(i),
+                          child:
+                              Text(text, style: const TextStyle(fontSize: 16)),
+                        ),
+                      ),
+                    );
+                  }),
+                  if (_answered && _cfg.mode == GameMode.learn) ...[
+                    Card(
+                      color: Colors.white10,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _selected == _q.correctIndex
+                                  ? 'Correct!'
+                                  : _selected == -1
+                                      ? 'No answer given. Correct answer: ${_q.correctAnswer}'
+                                      : 'Not quite. Correct answer: ${_q.correctAnswer}',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(_q.explanation),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            await ref
+                                .read(appStateProvider)
+                                .toggleBookmark(_q.id);
+                            if (mounted) setState(() {});
+                          },
+                          icon: Icon(
+                            ref.watch(appStateProvider).isBookmarked(_q.id)
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                          ),
+                          label: Text(
+                            ref.watch(appStateProvider).isBookmarked(_q.id)
+                                ? 'Bookmarked'
+                                : 'Bookmark',
+                          ),
+                        ),
+                        const Spacer(),
+                        ElevatedButton(
+                          onPressed: _next,
+                          child: Text(
+                            _index + 1 >= _questions.length
+                                ? 'See results'
+                                : 'Next question',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (_answered && _cfg.mode != GameMode.learn)
+                    Center(
+                      child: Text(
+                        _selected == _q.correctIndex
+                            ? 'Correct! +${_log.last.points} pts'
+                            : _selected == -1
+                                ? 'Time up! Answer: ${_q.correctAnswer}'
+                                : 'Wrong. Answer: ${_q.correctAnswer}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  if (_cfg.mode == GameMode.daily &&
+                      ref.watch(appStateProvider).dailyDoneToday)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Text(
+                        'Daily Challenge already completed today — you can still play, but the bonus reward is once per day.',
+                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -807,23 +819,36 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   Future<void> _confirmQuit(BuildContext context) async {
-    final quit = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Quit this match?'),
-        content: const Text('Your progress in this match will not be saved.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Keep playing'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Quit'),
-          ),
-        ],
-      ),
-    );
-    if (quit == true && context.mounted) context.go('/play');
+    if (_quitDialogOpen || !mounted) return;
+    _quitDialogOpen = true;
+    final bool? quit;
+    try {
+      quit = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Quit this match?'),
+          content: const Text('Your progress in this match will not be saved.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Keep playing'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Quit'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _quitDialogOpen = false;
+    }
+    if (quit == true && context.mounted) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/play');
+      }
+    }
   }
 }

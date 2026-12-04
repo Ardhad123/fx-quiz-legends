@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import 'package:fx_quiz_legends/core/services/admob_initializer.dart';
+
 /// AdMob App Open ads (see ADMOB.md for the account IDs).
 ///
 /// Behaviour: preloads one App Open ad at startup and shows it when the
@@ -16,8 +18,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// Debug builds use Google's official test ad unit so no real impressions
 /// are generated while developing; release builds use the real unit.
 class AppOpenAdService {
-  static const String _releaseUnitId =
-      'ca-app-pub-4252845026531841/2340536846';
+  static const String _releaseUnitId = 'ca-app-pub-4252845026531841/2340536846';
   static const String _testUnitId = 'ca-app-pub-3940256099942544/3419835294';
 
   /// Release App Open unit id (v0.4.0). Exposed for tests only.
@@ -41,12 +42,11 @@ class AppOpenAdService {
   /// applies to every later resume show.
   Future<void> initialize({bool showOnFirstLoad = false}) async {
     _showOnFirstLoad = showOnFirstLoad;
-    if (defaultTargetPlatform != TargetPlatform.android &&
-        defaultTargetPlatform != TargetPlatform.iOS) {
+    if (!AdMobInitializer.isSupportedPlatform) {
       return;
     }
     try {
-      await MobileAds.instance.initialize();
+      await AdMobInitializer.ensureInitialized();
       await load();
     } catch (_) {
       // Ads unavailable — the app works without them.
@@ -85,8 +85,7 @@ class AppOpenAdService {
   Future<void> showIfAvailable() async {
     if (_isShowing || _ad == null) return;
     if (_lastShownAt != null &&
-        DateTime.now().difference(_lastShownAt!) <
-            const Duration(minutes: 1)) {
+        DateTime.now().difference(_lastShownAt!) < const Duration(minutes: 1)) {
       return;
     }
     _isShowing = true;

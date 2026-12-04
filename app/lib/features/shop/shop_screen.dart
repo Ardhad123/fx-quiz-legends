@@ -33,6 +33,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final p = state.profile;
     return FxScaffold(
       title: 'Shop',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

@@ -20,6 +20,7 @@ class MasteryScreen extends ConsumerWidget {
     final played = stats.entries.where((e) => e.value.answered > 0).toList();
     return FxScaffold(
       title: 'Category Mastery',
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

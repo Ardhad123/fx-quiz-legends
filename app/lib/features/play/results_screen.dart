@@ -79,8 +79,7 @@ class GameResult {
 
   /// True for an online Team Battle 5v5 result (real players, real
   /// team totals) — as opposed to the offline local-bot simulation.
-  bool get isOnlineTeam =>
-      mode == GameMode.team && onlineRoomCode != null;
+  bool get isOnlineTeam => mode == GameMode.team && onlineRoomCode != null;
 }
 
 class ResultsScreen extends ConsumerStatefulWidget {
@@ -127,8 +126,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           .listen((answers) {
         if (!mounted) return;
         setState(() {
-          _liveScores =
-              FirestoreMatchSyncService.scoresFromAnswers(answers);
+          _liveScores = FirestoreMatchSyncService.scoresFromAnswers(answers);
           for (final a in answers) {
             if (a.displayName.isNotEmpty) {
               _liveNames[a.fxUid] = a.displayName;
@@ -156,7 +154,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final accuracyPct = (result.accuracy * 100).round();
     return FxScaffold(
       title: 'Results',
-      showBack: false,
+      showBack: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

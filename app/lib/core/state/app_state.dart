@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fx_quiz_legends/core/firebase_status.dart';
@@ -54,8 +56,7 @@ class AppState extends ChangeNotifier {
   DateTime? _lastRemoteUpdatedAt;
 
   Timer? _syncTimer;
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
-      _profileListener;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileListener;
   bool _applyingRemote = false;
 
   /// Logs a profile-sync failure locally (never silent, never
@@ -278,8 +279,7 @@ class AppState extends ChangeNotifier {
           if (_applyingRemote) return;
           _applyRemoteProfile(snap.data()!);
         },
-        onError: (Object e, StackTrace stack) =>
-            _reportSyncError(e, stack),
+        onError: (Object e, StackTrace stack) => _reportSyncError(e, stack),
       );
     } catch (e, stack) {
       _reportSyncError(e, stack);
@@ -630,16 +630,64 @@ class AppState extends ChangeNotifier {
       // First sign-in claims the users doc (merging local stats when
       // newly created); hydrate pulls the server values back (server
       // wins when the doc already existed), then follow it live.
+      _lastRemoteUpdatedAt = null;
       await _hydrateFromFirestore();
       _startProfileListener();
       await syncProfileToFirestore();
       return null;
-    } catch (e) {
+    } catch (e, stack) {
+      debugPrint('Google sign-in failed: $e\n$stack');
       return _friendlyAuthError(e);
     }
   }
 
   String _friendlyAuthError(Object e) {
+    if (e is GoogleSignInException) {
+      switch (e.code) {
+        case GoogleSignInExceptionCode.canceled:
+          return 'Sign-in cancelled.';
+        case GoogleSignInExceptionCode.interrupted:
+          return 'Sign-in was interrupted. Please try again.';
+        case GoogleSignInExceptionCode.clientConfigurationError:
+          return 'Google sign-in is not configured for this build yet — '
+              'check the Web Client ID and SHA-1/SHA-256 fingerprints in Firebase.';
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          return 'Google sign-in configuration check failed — verify the '
+              'app SHA-1/SHA-256 fingerprints in Firebase and Google Play Services.';
+        case GoogleSignInExceptionCode.uiUnavailable:
+          return 'Google sign-in screen is unavailable right now. Please try again.';
+        case GoogleSignInExceptionCode.userMismatch:
+          return 'Selected Google account does not match the current session.';
+        case GoogleSignInExceptionCode.unknownError:
+          final desc = (e.description ?? '').toLowerCase();
+          if (desc.contains('network') || desc.contains('connection')) {
+            return 'No connection — check your internet and try again.';
+          }
+          if (desc.contains('no credential')) {
+            return 'No Google account credential available on this device, '
+                'or the app signing SHA-1 is not registered in Firebase.';
+          }
+          if (desc.contains('developer') || desc.contains('10')) {
+            return 'Google sign-in is not set up for this build yet — '
+                'register the app SHA-1 and SHA-256 fingerprints in Firebase.';
+          }
+          return 'Google sign-in failed. Please try again.';
+      }
+    }
+    if (e is FirebaseAuthException) {
+      switch (e.code) {
+        case 'operation-not-allowed':
+          return 'Google sign-in is not enabled in Firebase Authentication.';
+        case 'network-request-failed':
+          return 'No connection — check your internet and try again.';
+        case 'user-disabled':
+          return 'This Google account has been disabled.';
+        case 'invalid-credential':
+          return 'Google sign-in credential was rejected by Firebase. Please try again.';
+        case 'account-exists-with-different-credential':
+          return 'An account already exists with a different sign-in method.';
+      }
+    }
     final msg = e.toString();
     if (msg.contains('network') || msg.contains('Network')) {
       return 'No connection — check your internet and try again.';
@@ -652,11 +700,18 @@ class AppState extends ChangeNotifier {
     return 'Sign-in failed. Please try again.';
   }
 
-  /// Signs out of Google + Firebase (marks the user offline first)
-  /// and returns to the local-only profile. Stops the live profile
-  /// listener and any pending debounced sync. Never throws.
+  /// Signs out of Google + Firebase (flushes pending profile sync and
+  /// marks the user offline first) and returns to the local-only profile.
+  /// Stops the live profile listener and resets sync state. Never throws.
   Future<void> signOut() async {
+    if (_syncTimer?.isActive == true) {
+      _syncTimer?.cancel();
+      _syncTimer = null;
+      await _syncProfileNow();
+    }
     _stopProfileListener();
+    _lastRemoteUpdatedAt = null;
+    _applyingRemote = false;
     await authService.signOut();
     notifyListeners();
   }

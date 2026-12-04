@@ -15,6 +15,7 @@ class FxScaffold extends StatelessWidget {
     this.bottomNavIndex,
     this.floatingActionButton,
     this.showBack = false,
+    this.onBack,
   });
 
   final String title;
@@ -23,6 +24,7 @@ class FxScaffold extends StatelessWidget {
   final int? bottomNavIndex;
   final Widget? floatingActionButton;
   final bool showBack;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,19 @@ class FxScaffold extends StatelessWidget {
         title: Text(title),
         actions: actions,
         automaticallyImplyLeading: showBack,
+        leading: showBack
+            ? BackButton(
+                onPressed: () {
+                  if (onBack != null) {
+                    onBack!();
+                  } else if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).maybePop();
+                  } else {
+                    context.go('/');
+                  }
+                },
+              )
+            : null,
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -69,7 +84,13 @@ class FxBottomNav extends StatelessWidget {
       selectedItemColor: FxTheme.crimson,
       unselectedItemColor: Colors.grey,
       onTap: (i) {
-        if (i != currentIndex) context.go(_routes[i]);
+        if (i == currentIndex) return;
+        final shell = StatefulNavigationShell.maybeOf(context);
+        if (shell != null) {
+          shell.goBranch(i);
+        } else {
+          context.go(_routes[i]);
+        }
       },
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
@@ -188,4 +209,27 @@ void showFxSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(message)),
   );
+}
+
+/// Confirmation dialog shown when the user presses the Android system
+/// back button from the Home screen. Returns true if the user confirmed Exit.
+Future<bool> confirmExitAppDialog(BuildContext context) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Exit FX Quiz - Legends?'),
+      content: const Text('Are you sure you want to exit the game?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Exit'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
 }
